@@ -1,0 +1,13 @@
+{
+  "name": "research-journey",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Research Journey: quản lý lộ trình 12 tháng nghiên cứu AI và nghiên cứu game",
+  "scripts": {
+    "start": "npx serve .",
+    "test": "node tests/e2e.test.js && node tests/gist.test.js && node tests/game.test.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

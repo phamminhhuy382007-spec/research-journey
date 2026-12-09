@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research Journey</title>
+<meta name="claude:search" content="Research Journey: ứng dụng quản lý học tập 12 tháng cho hành trình trở thành nhà nghiên cứu AI, kèm lộ trình nghiên cứu game tùy chọn: dashboard tiến độ, kế hoạch học hằng ngày, đánh giá tuần, theo dõi kỹ năng có bằng chứng, không gian nghiên cứu với cơ sở dữ liệu bài báo và cột mốc. Giao diện tiếng Việt với thuật ngữ tiếng Anh, thanh điều hướng bên trái, biểu đồ và xuất/nhập JSON. Tương tự một learning management system, study planner hoặc research journal cá nhân.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, rigorous study journal; a newspaper graphics desk for one learner.
+   IDEA: a research lab notebook with a leader page: today's finding first, the ledger below.
+   PICTURE: the working planner and the 14-day hours chart are the picture.
+   COLOUR and TYPE: white, ink #121212, red #e3120b for alerts/today, slate #2e6f8e for data, pale panels; Source Serif 4 titles + Inter.
+   LAYOUT: fixed left sidebar, content to 1240px, panels divided by rules; stacks to a top nav under 860px. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eff2);--mut:light-dark(#56636b,#9db0bb);--line:light-dark(#d7e0e5,#26363f);--pan:light-dark(#e3ecf0,#17262e);--pan2:light-dark(#f3f7f9,#132027);--red:light-dark(#e3120b,#ff6158);--sl:light-dark(#2e6f8e,#71b6d6);--sl2:light-dark(#a9c8d7,#2f5566);--ok:light-dark(#1d7a4c,#4fc68d);--warn:light-dark(#a86200,#f0ab43)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,3.4vw,40px)}h2{font-size:22px}h3{font-size:17px;font-family:Inter,sans-serif}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;background:var(--pan2)}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 16px}.brand b{font-family:"Source Serif 4",serif;font-size:19px;line-height:1.1}
+.tab{width:8px;height:30px;background:var(--red)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{all:unset;cursor:pointer;padding:10px 12px;border-radius:6px;font-size:15px;min-height:24px;color:var(--ink)}
+.nav button:hover{background:var(--pan)}.nav button[aria-current=page]{background:var(--ink);color:var(--bg);font-weight:600}
+.nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--sl);outline-offset:2px}
+.trk{padding:0 8px 12px}.trk label{margin:0;font-size:13px}.trk select{min-height:40px;padding:6px 8px;font-size:15px}
+.bad.g{color:var(--warn);border-color:currentColor}
+.stat{margin-top:auto;font-size:13px;color:var(--mut);padding:10px;border-top:1px solid var(--line)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--mut)}
+.dot.ok{background:var(--ok)}.dot.wa{background:var(--warn)}.dot.er{background:var(--red)}
+main{padding:clamp(18px,3vw,40px) max(3vw,16px);max-width:1280px;width:100%}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;padding-bottom:16px;border-bottom:2px solid var(--ink);margin-bottom:22px}
+.sub{color:var(--mut);margin:6px 0 0}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.pn{background:var(--pan);padding:18px;border-radius:4px}.pl{border-top:1px solid var(--line);padding-top:14px}
+.kpi .v{font-size:clamp(26px,3vw,34px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}.kpi .l{font-size:13px;color:var(--mut)}
+.bar{height:10px;background:light-dark(#fff,#0d161b);border-radius:5px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--sl)}
+.bar.red i{background:var(--red)}.bar.ok i{background:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{flex:1}
+button,.btn{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:9px 14px;min-height:44px;cursor:pointer}
+button.p{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}button.d{color:var(--red);border-color:var(--red)}
+button.s{min-height:36px;padding:5px 10px;font-size:14px}button:hover{border-color:var(--sl)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:12px}label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
+.bad{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap;background:var(--pan2);border:1px solid var(--line)}
+.b-done{color:var(--ok);border-color:currentColor}.b-doing{color:var(--sl);border-color:currentColor}.b-review{color:var(--warn);border-color:currentColor}.b-todo{color:var(--mut)}.b-late{color:var(--red);border-color:currentColor}
+.task{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.task.done .tt{text-decoration:line-through;color:var(--mut)}
+.tt{font-weight:600}.meta{font-size:13.5px;color:var(--mut)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cat{margin-top:22px}.cat h3{display:flex;gap:8px;align-items:baseline}.cat h3 small{font-weight:400;color:var(--mut);font-size:13px}
+.tm{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut)}.tm input{width:78px;min-height:36px;padding:5px 8px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:600}td.r,th.r{text-align:right}
+.fig{position:relative;height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-top:6px}.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px}.tabs button{flex:none;min-height:38px;padding:6px 12px}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.card{border-top:1px solid var(--line);padding:14px 0}.card p{margin:4px 0;white-space:pre-wrap}
+.empty{padding:22px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:6px}
+.ms{display:grid;grid-template-columns:70px minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--line)}.ms .mn{font-family:"Source Serif 4",serif;font-size:28px;color:var(--mut)}
+.ms.cur{background:var(--pan);padding:16px;margin:0 -16px;border-radius:4px}.ms.cur .mn{color:var(--red)}
+.note{font-size:14px;color:var(--mut);background:var(--pan2);border-left:3px solid var(--sl);padding:10px 14px;margin:10px 0}
+.warn{border-left-color:var(--red)}
+.ov{position:fixed;inset:0;background:rgba(10,20,25,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:50;overflow:auto}.ov[hidden]{display:none}
+.dlg{background:var(--bg);width:min(680px,100%);border-radius:8px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.fg .w{grid-column:1/-1}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw}
+#toast.on{opacity:1}
+pre{overflow:auto;max-height:260px;background:var(--pan2);padding:12px;font-size:12.5px;border-radius:6px}
+.scroll{overflow-x:auto}a{color:var(--sl)}
+.hist li{margin-bottom:6px;font-size:14px}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:sticky;height:auto;flex-direction:row;align-items:center;z-index:20;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.brand{display:none}.nav{flex-direction:row;overflow-x:auto;flex:1}.trk{padding:0;flex:none;width:118px}.trk .tl{display:none}.nav button{flex:none;padding:8px 10px;font-size:14px}.stat{margin:0;border:0;padding:4px;flex:none;max-width:110px;font-size:12px}.stat .x{display:none}.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.task{grid-template-columns:minmax(0,1fr)}.fg{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+<div class="brand"><span class="tab"></span><b id="brand">Research Journey</b></div>
+<div class="trk" id="trk"></div>
+<nav class="nav" id="nav">
+<button data-a="go" data-v="dash">Tổng quan</button>
+<button data-a="go" data-v="plan">Kế hoạch ngày</button>
+<button data-a="go" data-v="week">Đánh giá tuần</button>
+<button data-a="go" data-v="skills">Kỹ năng</button>
+<button data-a="go" data-v="research">Nghiên cứu</button>
+<button data-a="go" data-v="miles">Cột mốc 12 tháng</button>
+<button data-a="go" data-v="data">Dữ liệu &amp; sao lưu</button>
+</nav>
+<div class="stat" id="stat"><span class="dot wa"></span>Đang kết nối…</div>
+</aside>
+<main id="main"><p>Đang tải ứng dụng…</p></main>
+</div>
+<div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" id="dlg"></div></div>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return fmt(d)};
+const addM=(s,n)=>{const d=parse(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return fmt(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const today=()=>fmt(new Date());
+const isD=s=>/^\d{4}-\d\d-\d\d$/.test(s||'');
+const viD=s=>{const d=parse(s);return['CN','T2','T3','T4','T5','T6','T7'][d.getDay()]+', '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()};
+const sh=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'';
+const hrs=m=>(Math.round((+m||0)/6)/10).toLocaleString('vi-VN')+' h';
+const pct=x=>Math.round(Math.max(0,Math.min(1,x||0))*100);
+const sum=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
+const link=u=>{u=String(u||'').trim();if(/^https:\/\//.test(u))return u;if(/^10\.\d{4,}\//.test(u))return'https://doi.org/'+u;return''};
+
+const CATS=[['math','Toán học','Mathematics'],['prog','Lập trình','Programming'],['ml','ML / AI','Machine Learning'],['paper','Đọc bài báo','Paper reading'],['prac','Bài tập thực hành','Practical exercises'],['gdev','Lập trình game','Game programming','game'],['gdes','Thiết kế game','Game design','game'],['gai','Game AI','Game AI','game'],['res','Hoạt động nghiên cứu','Research activity'],['other','Khác','Other']];
+const TRK=[['ai','AI Research'],['game','Game Research']];const TRN=Object.fromEntries(TRK);
+const CAT=Object.fromEntries(CATS.map(c=>[c[0],c]));
+const ST=[['todo','Chưa bắt đầu'],['doing','Đang làm'],['done','Hoàn thành'],['review','Cần xem lại']];
+const STN=Object.fromEntries(ST);
+const MST=[['todo','Chưa bắt đầu'],['doing','Đang thực hiện'],['done','Hoàn thành'],['late','Chậm tiến độ']];
+const MSTN=Object.fromEntries(MST);
+const LV=s=>s<=20?'Beginner':s<=40?'Basic':s<=60?'Intermediate':s<=80?'Advanced':'Research-ready';
+const LVV={Beginner:'Mới bắt đầu',Basic:'Cơ bản',Intermediate:'Trung cấp',Advanced:'Nâng cao','Research-ready':'Sẵn sàng nghiên cứu'};
+const EVT=['Bài kiểm tra','Bài tập','Dự án','Thí nghiệm','Bài báo đã đọc','Bài viết / trình bày','Ước lượng ban đầu','Khác'];
+const SKG=[['math','Toán học (Mathematics)','ai'],['prog','Lập trình (Programming)','ai'],['ml','Machine Learning','ai'],['res','Kỹ năng nghiên cứu (Research)','ai'],['gd','Phát triển game (Game development)','game'],['ga','Game AI','game'],['gr','Nghiên cứu game (Games research)','game']];
+const SKT=Object.fromEntries(SKG.map(g=>[g[0],g[2]]));
+const GSK0=[['gd','gloop','Game Loop & Pygame','Vòng lặp game & Pygame',0],['gd','geng','Game Engine (Godot / Unity)','Game engine (Godot / Unity)',0],['gd','gcs','C# / GDScript','C# / GDScript',0],['gd','gmath','Game Math & Physics','Toán & vật lý cho game',5],['gd','gdsn','Game Design (mechanics, MDA)','Thiết kế game (cơ chế, MDA)',3],
+['ga','gpath','Pathfinding, FSM & Behaviour Trees','Tìm đường, FSM & behaviour tree',0],['ga','gmcts','Adversarial Search & MCTS','Tìm kiếm đối kháng & MCTS',0],['ga','grl','Reinforcement Learning for Games','Học tăng cường cho game',0],['ga','gpcg','Procedural Content Generation','Sinh nội dung thủ tục (PCG)',0],
+['gr','gpm','Player Modeling','Mô hình hóa người chơi',0],['gr','gus','Playtesting & User Study Design','Playtest & thiết kế user study',0],['gr','glit','Games Research Literature','Tài liệu nghiên cứu game',0],['gr','geth','Research Ethics with Participants','Đạo đức nghiên cứu với người tham gia',0]];
+const SK0=[['math','alg','Algebra','Đại số',25],['math','fn','Functions','Hàm số',20],['math','calc','Calculus','Giải tích',20],['math','la','Linear Algebra','Đại số tuyến tính',3],['math','prob','Probability and Statistics','Xác suất & thống kê',12],['math','opt','Optimization','Tối ưu hóa',2],['math','it','Information Theory','Lý thuyết thông tin',0],
+['prog','py','Python','Python',10],['prog','np','NumPy','NumPy',0],['prog','pd','Pandas','Pandas',0],['prog','mpl','Matplotlib','Matplotlib',0],['prog','dsa','Data Structures and Algorithms','Cấu trúc dữ liệu & giải thuật',8],['prog','git','Git and GitHub','Git & GitHub',3],
+['ml','cml','Classical Machine Learning','ML cổ điển',2],['ml','nn','Neural Networks','Mạng nơ-ron',2],['ml','dl','Deep Learning','Học sâu',1],['ml','pt','PyTorch','PyTorch',0],['ml','tf','Transformer','Transformer',0],['ml','llm','Large Language Models','Mô hình ngôn ngữ lớn',3],
+['res','lr','Scientific Literature Review','Tổng quan tài liệu',3],['res','gap','Research Gap Identification','Xác định khoảng trống NC',0],['res','hyp','Hypothesis Formulation','Xây dựng giả thuyết',2],['res','exp','Experimental Design','Thiết kế thí nghiệm',2],['res','sta','Statistical Analysis','Phân tích thống kê',2],['res','aw','Academic Writing','Viết học thuật',5],['res','pres','Scientific Presentation','Trình bày khoa học',8]];
+const ALLSK=[...SK0,...GSK0];
+const MS0=[['Python và nền tảng toán học','Python foundations; algebra, functions, derivatives review.','Repo GitHub với ≥20 bài Python; bài kiểm tra toán cuối tháng'],
+['Đại số tuyến tính và xử lý dữ liệu','Linear Algebra (vector, matrix, eigen), NumPy, Pandas, Matplotlib.','Notebook phân tích một dataset thật; bộ bài tập Linear Algebra'],
+['Giải tích, Xác suất và nền tảng ML','Calculus nhiều biến, Probability, Classical Machine Learning.','Cài đặt linear/logistic regression từ đầu bằng NumPy'],
+['Deep Learning và PyTorch','Neural Networks, backpropagation, PyTorch, CNN/RNN cơ bản.','Huấn luyện MLP/CNN bằng PyTorch, báo cáo kết quả có nhiều seed'],
+['Transformer và kiến trúc AI hiện đại','Attention, Transformer, LLM, đánh giá mô hình.','Cài đặt mini-Transformer; đọc kỹ "Attention Is All You Need"'],
+['Tổng quan tài liệu và xác định research gap','Literature review có hệ thống trong một chủ đề hẹp.','Bảng tổng hợp ≥20 bài báo; danh sách gap có dẫn chứng'],
+['Đề cương nghiên cứu (Research proposal)','Research question, hypothesis, dataset, baseline, metric.','Proposal 4–6 trang được góp ý'],
+['Triển khai và tái lập baseline','Reproduce baseline methods, kiểm tra sai khác với kết quả công bố.','Bảng baseline tái lập kèm phân tích sai khác'],
+['Phương pháp đề xuất và thí nghiệm','Proposed method, ablation study, kiểm định thống kê.','Kết quả thí nghiệm đầy đủ, ablation, nhiều seed'],
+['Viết bản thảo khoa học','Manuscript: Introduction, Related Work, Method, Experiments, Discussion.','Bản thảo hoàn chỉnh lần 1'],
+['Chọn tạp chí và chuẩn bị nộp bài','Journal selection (Scopus/WoS Q3–Q4), định dạng, cover letter.','Danh sách tạp chí phù hợp; bản thảo theo template'],
+['Nộp bài, chỉnh sửa, chuẩn bị phản hồi phản biện','Submission, revision, reviewer response.','Bản nộp + kế hoạch phản hồi phản biện']];
+const GMS0=[['Lập trình game 2D với Python / Pygame','Game loop, input, vẽ, va chạm, trạng thái game; Git cho dự án game.','Một game 2D nhỏ tự thiết kế trên GitHub, có README và ảnh chụp'],
+['Toán, vật lý và thiết kế game','Vector 2D, chuyển động, va chạm; thiết kế cơ chế theo MDA framework; ghi log dữ liệu chơi.','Game thứ hai + tài liệu thiết kế 2 trang + file log dữ liệu chơi'],
+['Game engine: Godot hoặc Unity','Scene, node / GameObject, script (GDScript / C#), vật lý của engine, xuất bản bản chơi thử.','Prototype 3 màn chơi xuất bản được'],
+['AI cổ điển trong game','Pathfinding A*, finite state machine, behaviour tree, steering behaviours.','Kẻ địch dùng A* + FSM hoặc behaviour tree trong game của bạn'],
+['Tìm kiếm đối kháng và MCTS','Minimax, alpha-beta, Monte Carlo Tree Search; đánh giá agent qua nhiều ván.','Agent MCTS cho một game bàn cờ đơn giản; bảng tỉ lệ thắng có khoảng tin cậy'],
+['Reinforcement learning trong game','MDP, Q-learning, DQN / PPO với Gymnasium + PyTorch (dùng kiến thức lộ trình AI tháng 4).','Agent RL trên một môi trường Gymnasium; kết quả nhiều seed'],
+['Procedural Content Generation (PCG)','Noise, grammar, search-based PCG; đánh giá expressive range.','Bộ sinh màn chơi + phân tích expressive range'],
+['Mô hình người chơi và phương pháp playtest','Player modeling, thiết kế user study, bảng hỏi, đạo đức nghiên cứu với người tham gia.','Kế hoạch playtest + pilot nhỏ với người chơi đã đồng ý tham gia'],
+['Tổng quan tài liệu nghiên cứu game và chọn hướng','Đọc có hệ thống bài ở IEEE CoG, AIIDE, FDG, CHI PLAY, IEEE Transactions on Games.','Bảng tổng hợp ≥20 bài báo; danh sách gap có dẫn chứng'],
+['Đề cương nghiên cứu và testbed','Research question, giả thuyết, game / testbed dùng cho thí nghiệm, baseline, metric.','Proposal 4–6 trang + testbed tái lập được'],
+['Thí nghiệm hoặc user study và phân tích','Chạy thí nghiệm agent / PCG hoặc user study; kiểm định thống kê.','Kết quả có kiểm định thống kê; dữ liệu và code chia sẻ được'],
+['Viết bài và chọn nơi nộp','Bản thảo; cân nhắc workshop, short paper hoặc student track trước khi nhắm tạp chí.','Bản thảo hoàn chỉnh + danh sách nơi nộp phù hợp (không có gì đảm bảo được nhận)']];
+const GWK1=[
+['Game: cài Pygame và dựng game loop',[['gdev','Cài pygame (pip install pygame); mở cửa sổ 800×600 với vòng lặp xử lý sự kiện → cập nhật → vẽ, giới hạn 60 FPS',50,'loop.py chạy, đóng cửa sổ không lỗi'],['paper','Xem giới thiệu và mục lục sách "Artificial Intelligence and Games" (Yannakakis & Togelius) tại gameaibook.org; ghi 3 hướng nghiên cứu game AI',40,'Ghi chú 3 hướng, mỗi hướng 1 câu giải thích']]],
+['Game: chuyển động và vector 2D',[['gdev','Nhân vật di chuyển bằng phím mũi tên; lưu vị trí và vận tốc dạng vector; dùng delta time',50,'move.py, tốc độ không phụ thuộc FPS'],['math','Vector 2D: cộng, nhân vô hướng, chuẩn hóa (normalize); vì sao đi chéo nhanh hơn nếu không chuẩn hóa',30,'5 bài tập + sửa lỗi đi chéo trong move.py']]],
+['Game: va chạm và phân tích cơ chế',[['gdev','Va chạm AABB: tự viết hàm overlap(a, b), kiểm tra bằng assert, rồi so với pygame.Rect.colliderect',50,'collision.py có ≥5 assert'],['gdes','Đọc "MDA: A Formal Approach to Game Design and Game Research" (Hunicke, LeBlanc, Zubek, 2004); phân tích một game bạn hay chơi theo Mechanics, Dynamics, Aesthetics',40,'Bảng MDA cho 1 game']]],
+['Game: mini-game tự thiết kế (phần 1)',[['gdev','Mini-game của riêng bạn: nhặt vật phẩm, né chướng ngại; vật phẩm sinh ngẫu nhiên, tính điểm',60,'Bản chơi được, commit lên GitHub'],['res','Ghi log mỗi lượt chơi ra CSV (thời gian chơi, điểm, số va chạm) để tập phân tích dữ liệu người chơi',30,'log.csv sau 3 lượt chơi']]],
+['Game: mini-game (phần 2) và câu hỏi nghiên cứu',[['gdev','Độ khó tăng dần theo thời gian, màn hình kết thúc, chơi lại',50,'Bản chơi hoàn chỉnh'],['prac','Chơi 5 lượt; dùng Python tính trung bình và độ lệch chuẩn điểm từ log.csv',20,'Bảng thống kê 5 lượt'],['res','Viết 3 câu hỏi nghiên cứu bạn tò mò (ví dụ: độ khó thích ứng có làm người chơi chơi lâu hơn không?)',20,'3 câu hỏi trong Nghiên cứu → Câu hỏi NC']]],
+['Game: AI đầu tiên cho kẻ địch',[['gai','Kẻ địch có FSM 2 trạng thái: tuần tra và đuổi theo (seek) khi người chơi đến gần',60,'Kẻ địch hoạt động + sơ đồ FSM vẽ tay'],['paper','Đọc Abstract và Introduction của Togelius et al. (2011), PCG survey; điền phiếu trong Papers',30,'Phiếu bài báo có problem và method']]],
+['Game: ôn tập và đánh giá tuần',[['gdev','Dọn code, README có ảnh chụp game và cách chạy; push lên GitHub',40,'Link repo game'],['other','Cập nhật điểm kỹ năng game kèm bằng chứng (link repo, file log)',20,'Lịch sử điểm có bằng chứng'],['res','Lập kế hoạch tuần 2 cho lộ trình game: sprite, nhiều màn, âm thanh; bắt đầu tìm hiểu Godot',30,'Nhiệm vụ tuần 2 đã nhập']]]];
+const L15='LeCun, Bengio & Hinton (2015) "Deep learning", Nature, DOI 10.1038/nature14539';
+const WK1=[
+['Thiết lập môi trường và đo baseline kiến thức',[['prog','Cài Python 3, VS Code, Git; tạo repo GitHub "ai-research-journey"',40,'Link repo có README mô tả mục tiêu 12 tháng'],['math','Bài kiểm tra chẩn đoán (diagnostic test): 15 câu đại số, hàm số, đạo hàm, xác suất. Làm không tra cứu, tối đa 60 phút',60,'Bài làm, điểm tự chấm, danh sách câu sai'],['prog','Python cơ bản: biến, kiểu dữ liệu (int, float, str, bool), input/print. 10 bài tập nhỏ',60,'File day01_basics.py chạy được'],['paper','Đọc Abstract của '+L15+'; ghi 5 thuật ngữ mới',30,'Bảng 5 thuật ngữ EN–VI kèm định nghĩa tự viết'],['res','Viết 1 trang: vì sao muốn làm AI research và 3 câu hỏi bạn tò mò nhất',20,'Ghi chú trong Nghiên cứu → Ghi chú']]],
+['Điều khiển luồng trong Python và khái niệm hàm số',[['prog','Python: if/elif/else, for, while, range. 12 bài tập',70,'day02_control.py, mỗi bài có assert kiểm tra'],['math','Hàm số (function): miền xác định (domain), hợp hàm (composition), hàm ngược (inverse); liên hệ y = wx + b trong ML',60,'Lời giải 10 bài viết tay'],['prac','Tính Mean Squared Error (MSE) cho 5 điểm dữ liệu bằng tay và bằng vòng lặp Python',40,'Hai kết quả khớp nhau'],['paper','LeCun et al. (2015): đọc phần mở đầu và "Supervised learning"; tóm tắt 5 câu',40,'Tóm tắt 5 câu tiếng Việt + 1 câu tiếng Anh']]],
+['Hàm, cấu trúc dữ liệu và hàm mũ/logarit',[['prog','Python: def, tham số, return; list, dict, tuple. 12 bài tập',70,'day03_functions.py'],['math','Hàm mũ (exponential) và logarit (logarithm): quy tắc, đồ thị; vì sao log xuất hiện trong cross-entropy',60,'10 bài tập + 3 câu giải thích bằng lời'],['prac','Cài đặt sigmoid(x) = 1/(1+e^-x), in bảng giá trị x từ -6 đến 6, nhận xét hình dạng',40,'sigmoid.py + nhận xét 3 câu'],['ml','Xem 3Blue1Brown "Neural Networks" chương 1 (3blue1brown.com/topics/neural-networks); ghi lại neuron, weight, bias, activation',40,'Ghi chú 1 trang, tự vẽ một neuron']]],
+['Đạo hàm và quy tắc chuỗi, nền tảng của gradient',[['math','Ôn đạo hàm: quy tắc tổng, tích, thương, chain rule. 15 bài',75,'Lời giải 15 bài, đánh dấu bài sai'],['prac','So sánh đạo hàm số (numerical derivative) với đạo hàm giải tích cho 3 hàm',45,'numdiff.py + bảng sai số'],['prog','Python: list comprehension; đọc/ghi file CSV bằng module csv',50,'day04_csv.py đọc và ghi một file CSV'],['paper','LeCun et al. (2015): đọc phần backpropagation; vẽ lại sơ đồ bằng tay',40,'Sơ đồ backprop tự vẽ + 3 câu hỏi chưa hiểu']]],
+['Vector và tích vô hướng, bước đầu đại số tuyến tính',[['math','Vector: cộng, nhân vô hướng, tích vô hướng (dot product), độ dài (norm). 12 bài',70,'Lời giải 12 bài'],['prog','Python: class và object; viết class Vector có add, dot, norm',60,'vector.py có test bằng assert'],['ml','Một neuron = dot product + bias + activation; tính tay một ví dụ 3 đầu vào',40,'Phép tính tay khớp với code'],['res','Định nghĩa bằng lời của bạn: research question, hypothesis, baseline, metric',30,'Ghi chú 4 định nghĩa kèm ví dụ']]],
+['Mini-project: linear regression bằng gradient descent thuần Python',[['prac','Tạo dữ liệu y = 3x + 2 + nhiễu; cài gradient descent cho w, b; in loss mỗi 10 bước',120,'linear_regression.py + bảng loss giảm dần, commit lên GitHub'],['math','Tự đạo hàm MSE theo w và b trên giấy, đối chiếu với code',40,'Đạo hàm viết tay khớp với code'],['paper','Lướt phần còn lại của LeCun et al. (2015); điền phiếu bài báo trong mục Papers',40,'Phiếu bài báo đủ các trường']]],
+['Ôn tập, kiểm tra và đánh giá tuần',[['math','Làm lại bài kiểm tra chẩn đoán (đề tương đương), so sánh với Ngày 1',60,'Điểm mới và so sánh với Ngày 1'],['prog','Viết lại từ đầu 5 bài Python sai nhiều nhất trong tuần, không xem lời giải',50,'5 bài chạy đúng'],['res','Viết đánh giá tuần trong mục Đánh giá tuần',40,'Đánh giá tuần đã lưu'],['other','Cập nhật điểm kỹ năng kèm bằng chứng (kết quả kiểm tra, file code)',30,'Lịch sử điểm có bằng chứng'],['res','Lập kế hoạch tuần 2: Python + NumPy cơ bản, ma trận',30,'Nhiệm vụ tuần 2 đã nhập']]]];
+const PF=[['title','Tiêu đề (title)','text','w'],['authors','Tác giả (authors)','text','w'],['year','Năm (year)','number'],['venue','Tạp chí / hội nghị (venue)','text'],['doi','DOI hoặc URL','text'],['status','Trạng thái đọc','sel',['Chưa đọc','Đang đọc','Đã đọc']],['dateRead','Ngày đọc xong','date'],['tags','Thẻ (tags, cách nhau bởi dấu phẩy)','text'],['problem','Vấn đề nghiên cứu (research problem)','area','w'],['method','Phương pháp đề xuất (proposed method)','area','w'],['findings','Kết quả chính (main findings)','area','w'],['limitations','Hạn chế (limitations)','area','w'],['comments','Nhận xét của bạn','area','w']];
+const RS=[
+{k:'ideas',n:'Ý tưởng',en:'Research ideas',f:[['title','Ý tưởng','text','w'],['desc','Mô tả','area','w'],['status','Trạng thái','sel',['Mới','Đang tìm hiểu','Tạm gác','Đã chọn']],['date','Ngày','date']]},
+{k:'questions',n:'Câu hỏi NC',en:'Research questions',f:[['title','Câu hỏi nghiên cứu','area','w'],['motivation','Vì sao quan trọng','area','w'],['scope','Phạm vi (dữ liệu, mô hình, metric)','area','w'],['status','Trạng thái','sel',['Nháp','Đang tinh chỉnh','Đã chốt','Loại bỏ']]]},
+{k:'hypotheses',n:'Giả thuyết',en:'Hypotheses',f:[['title','Phát biểu giả thuyết','area','w'],['rationale','Cơ sở','area','w'],['test','Cách kiểm định (testable)','area','w'],['status','Trạng thái','sel',['Chưa kiểm định','Đang kiểm định','Được ủng hộ','Bị bác bỏ']]]},
+{k:'lit',n:'Tổng quan TL',en:'Literature review',f:[['title','Chủ đề','text','w'],['summary','Tổng hợp','area','w'],['refs','Bài báo liên quan','area','w'],['gaps','Khoảng trống (research gap) quan sát được','area','w']]},
+{k:'papers',n:'Papers',en:'Paper database',f:PF},
+{k:'datasets',n:'Datasets',en:'Datasets',f:[['title','Tên dataset','text','w'],['url','URL','text'],['task','Bài toán (task)','text'],['size','Kích thước','text'],['license','Giấy phép (license)','text'],['notes','Ghi chú','area','w']]},
+{k:'experiments',n:'Thí nghiệm',en:'Experimental records',f:[['title','Tên thí nghiệm','text','w'],['date','Ngày','date'],['status','Trạng thái','sel',['Lên kế hoạch','Đang chạy','Hoàn thành','Thất bại']],['hypothesis','Giả thuyết được kiểm tra','text','w'],['setup','Thiết lập (model, data, seed, hyperparameters)','area','w'],['outcome','Kết quả & quan sát','area','w']]},
+{k:'baselines',n:'Baseline',en:'Baseline comparisons',f:[['title','Phương pháp (method)','text'],['dataset','Dataset','text'],['metric','Metric','text'],['reported','Kết quả công bố','number'],['reproduced','Kết quả tái lập','number'],['source','Nguồn (DOI/URL)','text']]},
+{k:'results',n:'Kết quả',en:'Results',f:[['title','Tiêu đề','text','w'],['date','Ngày','date'],['metric','Metric & giá trị','text'],['interpretation','Diễn giải (độ bất định, số seed)','area','w']]},
+{k:'notes',n:'Ghi chú',en:'Research notes',f:[['title','Tiêu đề','text','w'],['date','Ngày','date'],['body','Nội dung','area','w']]},
+{k:'pubs',n:'Công bố tiềm năng',en:'Potential publications',f:[['title','Tạp chí / hội nghị','text','w'],['index','Chỉ mục & hạng (Scopus/WoS, Q)','text'],['url','URL','text'],['deadline','Hạn nộp','date'],['status','Trạng thái','sel',['Đang tìm hiểu','Phù hợp','Không phù hợp','Đã nộp']],['notes','Ghi chú (phạm vi, phí, thời gian phản biện)','area','w']]}];
+const RSK=Object.fromEntries(RS.map(r=>[r.k,r]));
+
+const blank=()=>({settings:null,tasks:[],days:{},skills:[],milestones:[],weeks:{},research:Object.fromEntries(RS.filter(r=>r.k!=='papers').map(r=>[r.k,[]])),papers:[]});
+function norm(d){const s=blank();if(!d||typeof d!=='object')return s;
+ if(d.settings&&isD(d.settings.startDate)){s.settings={name:String(d.settings.name||''),startDate:d.settings.startDate,hours:+d.settings.hours||3.5};const g=d.settings.game;if(g&&isD(g.start))s.settings.game={start:g.start,hours:+g.hours||1.5}}
+ s.tasks=(Array.isArray(d.tasks)?d.tasks:[]).filter(t=>t&&isD(t.date)).map(t=>({id:String(t.id||nid()),date:t.date,cat:CAT[t.cat]?t.cat:'other',title:String(t.title||''),detail:String(t.detail||''),est:+t.est||0,act:+t.act||0,deliv:String(t.deliv||''),status:STN[t.status]?t.status:'todo',notes:String(t.notes||''),tr:t.tr==='game'?'game':'ai'}));
+ if(d.days&&typeof d.days==='object')for(const k in d.days)if(isD(k))s.days[k]={obj:String(d.days[k]?.obj||''),note:String(d.days[k]?.note||'')};
+ const sk=Array.isArray(d.skills)?d.skills:[];
+ const gOnD=!!s.settings?.game||sk.some(o=>o&&GSK0.some(x=>x[1]===o.id));
+ s.skills=(gOnD?ALLSK:SK0).map(([g,id,en,vi])=>{const o=sk.find(x=>x&&x.id===id)||{};return{id,g,en,vi,score:Math.max(0,Math.min(100,+o.score||0)),hist:Array.isArray(o.hist)?o.hist.map(h=>({id:String(h.id||nid()),date:String(h.date||''),score:+h.score||0,type:String(h.type||''),ev:String(h.ev||''),url:String(h.url||'')})):[]}});
+ for(const o of sk)if(o&&o.id&&!ALLSK.some(x=>x[1]===o.id))s.skills.push({id:String(o.id),g:String(o.g||'res'),en:String(o.en||o.id),vi:String(o.vi||''),score:+o.score||0,hist:Array.isArray(o.hist)?o.hist:[]});
+ s.milestones=(Array.isArray(d.milestones)?d.milestones:[]).map((m,i)=>({id:String(m.id||nid()),n:+m.n||i+1,title:String(m.title||''),desc:String(m.desc||''),deliv:String(m.deliv||''),start:isD(m.start)?m.start:'',end:isD(m.end)?m.end:'',status:MSTN[m.status]?m.status:'todo',prog:Math.max(0,Math.min(100,+m.prog||0)),notes:String(m.notes||''),tr:m.tr==='game'?'game':'ai'}));
+ if(d.weeks&&typeof d.weeks==='object')for(const k in d.weeks)s.weeks[k]={...d.weeks[k]};
+ for(const k in s.research)s.research[k]=Array.isArray(d.research?.[k])?d.research[k].map(x=>({...x,id:String(x.id||nid()),tr:x.tr==='game'?'game':'ai'})):[];
+ s.papers=(Array.isArray(d.papers)?d.papers:[]).map(x=>({...x,id:String(x.id||nid()),tr:x.tr==='game'?'game':'ai'}));
+ return s}
+let S=blank();
+const U={view:'dash',day:today(),pm:'day',f:{q:'',st:'',cat:'',from:'',to:''},wk:0,skq:'',skg:'',skl:'',rs:'papers',rq:'',rst:'',imp:null,arm:'',exp:false,tr:(()=>{try{return localStorage.getItem('airlms-track')||'all'}catch(e){return'all'}})()};
+const trOn=()=>!!(S.settings&&S.settings.game);
+const curTr=()=>trOn()&&U.tr!=='all'?U.tr:'all';
+const inT=x=>curTr()==='all'||((x&&x.tr)||'ai')===curTr();
+const defTr=()=>curTr()==='all'?'ai':curTr();
+const TS=()=>S.tasks.filter(inT),MS=()=>S.milestones.filter(inT);
+const SKL=()=>S.skills.filter(s=>inT({tr:SKT[s.g]||'ai'}));
+const SKGL=()=>{const l=SKL();return SKG.filter(g=>l.some(s=>s.g===g[0]))};
+const catOn=c=>!c[3]||(trOn()&&(curTr()==='all'||curTr()===c[3]));
+const startOf=()=>curTr()==='game'?S.settings.game.start:S.settings.startDate;
+const hoursOf=()=>curTr()==='game'?S.settings.game.hours:curTr()==='ai'?S.settings.hours:S.settings.hours+(trOn()?S.settings.game.hours:0);
+const trTag=x=>trOn()&&curTr()==='all'&&(x.tr||'ai')==='game'?'<span class="bad g">Game</span> ':'';
+const trFld=v=>trOn()?fld(['tr','Lộ trình','sel',TRK],v||defTr()):'';
+
+/* ---------- persistence ---------- */
+const LS='airlms-backup-v1';
+const P={mode:'loading',col:null,saved:{},t:null,writing:false,again:false,err:'',last:null,dl:null,offer:null,retried:false};
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({savedAt:new Date().toISOString(),mode:P.mode,data:S}))}catch(e){}}
+function lsLoad(){try{const r=JSON.parse(localStorage.getItem(LS)||'null');return r&&r.data?r:null}catch(e){return null}}
+function buckets(){const b={settings:S.settings?{...S.settings}:{init:false},skills:{items:S.skills},milestones:{items:S.milestones},weeks:{reviews:S.weeks},research:{...S.research},papers:{items:S.papers}};
+ for(const k in P.saved)if(k.startsWith('m-'))b[k]={tasks:[],days:{}};
+ const B=k=>b[k]||(b[k]={tasks:[],days:{}});
+ for(const t of S.tasks)B('m-'+t.date.slice(0,7)).tasks.push(t);
+ for(const d in S.days)if(S.days[d].obj||S.days[d].note)B('m-'+d.slice(0,7)).days[d]=S.days[d];
+ return b}
+function fromDocs(D){D=JSON.parse(JSON.stringify(D));const d={settings:D.settings,skills:D.skills?.items,milestones:D.milestones?.items,weeks:D.weeks?.reviews,research:D.research,papers:D.papers?.items,tasks:[],days:{}};
+ for(const k in D)if(k.startsWith('m-')){d.tasks.push(...(D[k].tasks||[]));Object.assign(d.days,D[k].days||{})}
+ return norm(d)}
+function commit(re=true){lsSave();gSchedule();if(P.mode==='cloud'){clearTimeout(P.t);P.t=setTimeout(flush,600);stat('Đang lưu…','wa')}else stat();if(re)render()}
+async function flush(){P.t=null;if(P.writing){P.again=true;return}P.writing=true;P.again=false;let big='';
+ try{const b=buckets();for(const k in b){const s=JSON.stringify(b[k]);if(s===P.saved[k])continue;
+  if(s.length>255000)throw{code:'too_big',message:k};if(s.length>200000)big=k;
+  await P.col.doc(k).set(JSON.parse(s));P.saved[k]=s}
+  P.err=big?'Tài liệu "'+big+'" sắp chạm giới hạn 256 KiB. Hãy xuất JSON và rút gọn ghi chú dài.':'';P.last=new Date();P.retried=false}
+ catch(e){if(e.code==='unavailable'&&!P.retried){P.retried=true;P.writing=false;setTimeout(flush,2500+Math.random()*2000);return}
+  P.err=e.code==='too_big'?'Không lưu được nhóm "'+e.message+'" vì vượt 256 KiB. Dữ liệu vẫn có trong bản sao cục bộ; hãy xuất JSON.':e.code==='quota_exceeded'?'Kho dữ liệu đã đầy. Hãy xuất JSON và xóa bớt dữ liệu cũ.':'Lỗi lưu ('+(e.code||e.message||'không rõ')+'). Dữ liệu vẫn có trong bản sao cục bộ.';toast(P.err)}
+ P.writing=false;stat();if(P.again)flush()}
+function stat(msg,c){const el=$('#stat');if(!el)return;let t,k;
+ if(msg){t=msg;k=c}else if(P.mode==='loading'){t='Đang kết nối kho dữ liệu…';k='wa'}
+ else if(P.mode==='cloud'){t=P.err?'Có lỗi lưu':'Đã đồng bộ'+(P.last?' '+pad(P.last.getHours())+':'+pad(P.last.getMinutes()):'');k=P.err?'er':'ok'}
+ else if(gOn()){t=G.busy?G.msg:G.conflict?'Xung đột dữ liệu Gist':G.err?'Lỗi đồng bộ Gist':G.cfg.dirty?'Chờ đồng bộ Gist…':'Đã đồng bộ Gist'+(G.last?' '+pad(G.last.getHours())+':'+pad(G.last.getMinutes()):'');k=G.conflict||G.err?'er':G.busy||G.cfg.dirty?'wa':'ok'}
+ else{t='Chỉ lưu trên trình duyệt này';k='er'}
+ el.innerHTML='<span class="dot '+k+'"></span>'+esc(t)+((P.mode!=='cloud'&&!(gOn()&&!G.err&&!G.conflict))||P.err?'<div class="x" style="margin-top:4px">Xem mục Dữ liệu &amp; sao lưu</div>':'')}
+async function boot(){const local=lsLoad();if(local)S=norm(local.data);render();stat();
+ let done=false;const fb=why=>{if(done)return;done=true;P.mode='local';P.err=why;stat();render()};
+ const to=setTimeout(()=>fb('Không kết nối được kho dữ liệu sau 15 giây.'),15000);
+ try{const cl=window.claude;if(!cl||!cl.use){clearTimeout(to);P.ext=true;fb('Trang đang chạy ngoài Claude: dữ liệu lưu trên trình duyệt này. Có thể bật đồng bộ GitHub Gist.');gLoad();stat();if(gOn())gPull();return}
+  cl.use('downloads').then(d=>{P.dl=d;if(U.view==='data')render()}).catch(()=>{});
+  const db=await cl.use('db'),user=await cl.use('user');const id=user?await user.id():null;
+  if(!db||!id){clearTimeout(to);return fb('Kho dữ liệu không khả dụng (chưa đăng nhập hoặc chưa được cấp quyền).')}
+  if(done)return;P.col=db.collection('data/users/'+id);
+  P.col.onSnapshot(snap=>{if(snap.metadata.fromCache)return;const D={};for(const x of snap.docs)D[x.id]=x.data();
+   if(P.mode!=='cloud'){if(done)return;done=true;clearTimeout(to);P.mode='cloud';P.err='';
+    for(const k in D)P.saved[k]=JSON.stringify(D[k]);S=fromDocs(D);
+    if(local&&(Object.keys(D).length===0||local.mode==='local')&&JSON.stringify(norm(local.data))!==JSON.stringify(S))P.offer=local;
+    stat();render();return}
+   if(P.t||P.writing)return;let ch=false;for(const k in D){const s=JSON.stringify(D[k]);if(s!==P.saved[k]){P.saved[k]=s;ch=true}}
+   if(ch){S=fromDocs(D);lsSave();render()}},
+  e=>{if(P.mode!=='cloud'){clearTimeout(to);fb('Lỗi kho dữ liệu ('+e.code+').')}else{P.mode='local';P.err='Mất kết nối đồng bộ ('+e.code+'). Thay đổi mới chỉ lưu trên trình duyệt này.';stat();render()}})}
+ catch(e){clearTimeout(to);fb('Lỗi khởi tạo kho dữ liệu ('+(e.code||e.message)+').')}}
+
+
+/* ---------- GitHub Gist sync (only outside Claude) ---------- */
+const GK='airlms-gist',GF='ai-research-lms.json',GAPI='https://api.github.com';
+const G={cfg:null,busy:false,t:null,err:'',conflict:null,last:null,msg:''};
+function gLoad(){try{G.cfg=JSON.parse(localStorage.getItem(GK)||'null')}catch(e){G.cfg=null}}
+function gSave(){try{G.cfg?localStorage.setItem(GK,JSON.stringify(G.cfg)):localStorage.removeItem(GK)}catch(e){}}
+const gOn=()=>!!(P.ext&&G.cfg&&G.cfg.gistId);
+function gStat(m){G.msg=m||'';stat()}
+async function gh(path,opt={}){const h={Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',Authorization:'Bearer '+G.cfg.token};if(opt.body)h['Content-Type']='application/json';
+ let r;try{r=await fetch(GAPI+path,{...opt,headers:h})}catch(e){throw new Error('Không kết nối được GitHub (mất mạng?)')}
+ if(!r.ok)throw new Error(r.status===401?'Token không hợp lệ hoặc đã hết hạn.':r.status===403?'Token không có quyền gist, hoặc GitHub đang giới hạn tốc độ.':r.status===404?'Không tìm thấy Gist (sai ID hoặc token không có quyền).':'GitHub trả lỗi '+r.status+'.');
+ return r.json()}
+async function gRead(g){const f=g.files&&g.files[GF];if(!f)throw new Error('Gist không chứa file '+GF+'.');let c=f.content;if(f.truncated||c==null)c=await(await fetch(f.raw_url)).text();const o=JSON.parse(c);return{data:o&&o.data?o.data:o,at:o.exportedAt||'',upd:g.updated_at}}
+const gBody=()=>({description:'Research Journey: bản sao lưu tự động',files:{[GF]:{content:JSON.stringify(exportObj())}}});
+function gApply(r){S=norm(r.data);G.cfg.base=r.upd;G.cfg.dirty=false;G.conflict=null;G.last=new Date();gSave();lsSave();stat();render();toast('Đã tải dữ liệu từ Gist')}
+async function gPush(force){if(!gOn()||G.busy)return;clearTimeout(G.t);G.t=null;G.busy=true;gStat('Đang đồng bộ Gist…');
+ try{if(!force){const g=await gh('/gists/'+G.cfg.gistId);if(g.updated_at!==G.cfg.base){G.conflict=await gRead(g);throw{conf:1}}}
+  const g=await gh('/gists/'+G.cfg.gistId,{method:'PATCH',body:JSON.stringify(gBody())});G.cfg.base=g.updated_at;G.cfg.dirty=false;gSave();G.err='';G.conflict=null;G.last=new Date()}
+ catch(e){if(!e.conf)G.err=e.message}
+ G.busy=false;gStat();if(U.view==='data'||G.conflict)render()}
+async function gPull(manual){if(!gOn()||G.busy)return;G.busy=true;gStat('Đang tải từ Gist…');let push=false;
+ try{const g=await gh('/gists/'+G.cfg.gistId);G.err='';
+  if(g.updated_at===G.cfg.base){if(G.cfg.dirty)push=true;else{G.last=new Date();if(manual)toast('Dữ liệu đã khớp với Gist')}}
+  else{const r=await gRead(g);if(G.cfg.dirty&&S.settings)G.conflict=r;else gApply(r)}}
+ catch(e){G.err=e.message}
+ G.busy=false;gStat();render();if(push)gPush(true)}
+async function gConnect(token,gid){if(!token)return toast('Hãy dán token.');G.cfg={token,gistId:'',base:'',dirty:true};G.busy=true;G.err='';gStat('Đang kết nối GitHub…');
+ try{let id=(gid||'').trim().replace(/^.*\//,'');
+  if(!id){const list=await gh('/gists?per_page=100');const f=list.find(x=>x.files&&x.files[GF]);if(f)id=f.id}
+  if(id){const g=await gh('/gists/'+id);const r=await gRead(g);G.cfg.gistId=id;gSave();
+   if(S.settings&&JSON.stringify(norm(r.data))!==JSON.stringify(S))G.conflict=r;else{G.busy=false;gApply(r)}}
+  else{const g=await gh('/gists',{method:'POST',body:JSON.stringify({...gBody(),public:false})});G.cfg.gistId=g.id;G.cfg.base=g.updated_at;G.cfg.dirty=false;G.last=new Date();gSave();toast('Đã tạo Gist bí mật mới')}}
+ catch(e){G.err=e.message;if(!G.cfg.gistId){G.cfg=null;gSave()}}
+ G.busy=false;gStat();render()}
+function gSchedule(){if(!gOn())return;G.cfg.dirty=true;gSave();if(!G.conflict){clearTimeout(G.t);G.t=setTimeout(()=>gPush(false),2500)}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&G.t)gPush(false)});
+function vGist(){if(!P.ext)return'';const c=G.cfg;
+ const conf=G.conflict?'<div class="note warn"><b>Xung đột:</b> dữ liệu trên Gist (lưu lúc '+esc(G.conflict.at?new Date(G.conflict.at).toLocaleString('vi-VN'):G.conflict.upd)+') khác với dữ liệu trên máy này. Chọn bản muốn giữ:<div class="row" style="margin-top:8px"><button class="s" data-a="gRemote">'+(U.arm==='gRemote'?'Bấm lần nữa: thay dữ liệu máy này bằng bản Gist':'Dùng bản trên Gist')+'</button><button class="s" data-a="gLocal">'+(U.arm==='gLocal'?'Bấm lần nữa: ghi đè Gist bằng bản máy này':'Giữ bản trên máy này')+'</button></div></div>':'';
+ if(!c||!c.gistId)return'<section class="pn" style="margin-top:22px"><h2>Đồng bộ đám mây miễn phí với GitHub Gist</h2><p>Lưu tiến độ vào một Gist bí mật trên tài khoản GitHub của bạn và đồng bộ giữa các máy.</p><ol style="padding-left:20px;font-size:15px"><li>Mở <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=AI%20Research%20LMS" target="_blank" rel="noopener">github.com/settings/tokens/new</a> (Personal access token, classic).</li><li>Chỉ tích quyền <b>gist</b>, chọn thời hạn, bấm Generate token, sao chép token.</li><li>Dán token vào ô dưới và bấm Kết nối. Ứng dụng tự tìm Gist cũ hoặc tạo Gist mới.</li></ol>'+
+  '<form id="gistf" class="grid g2"><label>Token (chỉ lưu trên trình duyệt này)<input type="password" name="token" id="g_tok" autocomplete="off" placeholder="ghp_…"></label><label>Gist ID (để trống nếu chưa có)<input name="gid" id="g_id" placeholder="Tự tìm hoặc tạo mới"></label><div><button class="p" type="submit"'+(G.busy?' disabled':'')+'>'+(G.busy?'Đang kết nối…':'Kết nối')+'</button></div></form>'+(G.err?'<div class="note warn">'+esc(G.err)+'</div>':'')+
+  '<p class="meta">Lưu ý: Gist "bí mật" không hiện công khai nhưng ai có đường link vẫn xem được. Đừng ghi thông tin nhạy cảm vào ứng dụng. Token cho phép sửa mọi Gist của bạn, nên chỉ dùng trên máy riêng.</p></section>';
+ return'<section class="pn" style="margin-top:22px"><h2>Đồng bộ GitHub Gist</h2>'+conf+'<p><span class="dot '+(G.err||G.conflict?'er':c.dirty?'wa':'ok')+'"></span>'+(G.busy?esc(G.msg):G.err?'Lỗi: '+esc(G.err):G.conflict?'Đang chờ bạn chọn bản dữ liệu':c.dirty?'Có thay đổi chưa đồng bộ (tự gửi sau vài giây)':'Đã đồng bộ'+(G.last?' lúc '+esc(G.last.toLocaleTimeString('vi-VN')):''))+'</p>'+
+  '<p class="meta">Gist: <a href="https://gist.github.com/'+esc(c.gistId)+'" target="_blank" rel="noopener">'+esc(c.gistId)+'</a> · file '+GF+'</p><div class="row"><button data-a="gPush"'+(G.busy?' disabled':'')+'>Đồng bộ ngay</button><button data-a="gPull"'+(G.busy?' disabled':'')+'>Tải về từ Gist</button><button class="d" data-a="gOff">'+(U.arm==='gOff'?'Bấm lần nữa: xóa token khỏi máy này':'Ngắt kết nối')+'</button></div><p class="meta">Mỗi lần thay đổi, ứng dụng tự gửi lên Gist sau 2–3 giây. Khi mở ứng dụng, nó tải bản mới nhất. Nếu cả hai nơi cùng thay đổi, ứng dụng hỏi bạn giữ bản nào.</p></section>'}
+
+/* ---------- seed ---------- */
+function seed(start,name,hours){const s=blank();s.settings={name,startDate:start,hours};
+ s.skills=SK0.map(([g,id,en,vi,sc])=>({id,g,en,vi,score:sc,hist:[{id:nid(),date:start,score:sc,type:'Ước lượng ban đầu',ev:'Ước lượng từ mô tả nền tảng (sinh viên IT năm 1). Chưa kiểm chứng: xác nhận lại sau bài kiểm tra chẩn đoán Ngày 1 và Ngày 7.',url:''}]}));
+ s.milestones=MS0.map((m,i)=>({id:nid(),n:i+1,title:m[0],desc:m[1],deliv:m[2],start:addM(start,i),end:add(addM(start,i+1),-1),status:i===0?'doing':'todo',prog:0,notes:''}));
+ WK1.forEach(([obj,ts],i)=>{const d=add(start,i);s.days[d]={obj,note:''};ts.forEach(([cat,title,est,deliv])=>s.tasks.push({id:nid(),date:d,cat,title,detail:'',est,act:0,deliv,status:'todo',notes:'',tr:'ai'}))});
+ s.milestones.forEach(m=>m.tr='ai');
+ s.papers=[{id:nid(),tr:'ai',title:'Deep learning',authors:'Yann LeCun, Yoshua Bengio, Geoffrey Hinton',year:2015,venue:'Nature 521, 436–444',doi:'10.1038/nature14539',status:'Chưa đọc',dateRead:'',tags:'tổng quan, deep learning',problem:'',method:'',findings:'',limitations:'',comments:'Bài đọc tuần 1 (bài tổng quan, không phải bài thực nghiệm).'},
+ {id:nid(),tr:'ai',title:'Attention Is All You Need',authors:'Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Łukasz Kaiser, Illia Polosukhin',year:2017,venue:'NeurIPS 2017',doi:'https://arxiv.org/abs/1706.03762',status:'Chưa đọc',dateRead:'',tags:'transformer',problem:'',method:'',findings:'',limitations:'',comments:'Đọc kỹ ở Tháng 5.'}];
+ return s}
+
+function addGame(s,start,hours){s.settings.game={start,hours};
+ for(const[g,id,en,vi,sc]of GSK0)if(!s.skills.some(x=>x.id===id))s.skills.push({id,g,en,vi,score:sc,hist:[{id:nid(),date:start,score:sc,type:'Ước lượng ban đầu',ev:'Ước lượng ban đầu, chưa kiểm chứng: chưa có sản phẩm game nào được ghi nhận. Xác nhận lại sau tuần đầu bằng mini-game đã hoàn thành.',url:''}]});
+ GMS0.forEach((m,i)=>s.milestones.push({id:nid(),n:i+1,title:m[0],desc:m[1],deliv:m[2],start:addM(start,i),end:add(addM(start,i+1),-1),status:i===0?'doing':'todo',prog:0,notes:'',tr:'game'}));
+ GWK1.forEach(([obj,ts],i)=>{const d=add(start,i);ts.forEach(([cat,title,est,deliv])=>s.tasks.push({id:nid(),date:d,cat,title,detail:obj,est,act:0,deliv,status:'todo',notes:'',tr:'game'}))});
+ s.papers.push({id:nid(),tr:'game',title:'Artificial Intelligence and Games',authors:'Georgios N. Yannakakis, Julian Togelius',year:2018,venue:'Springer (sách)',doi:'https://gameaibook.org',status:'Chưa đọc',dateRead:'',tags:'game AI, tổng quan',problem:'',method:'',findings:'',limitations:'',comments:'Sách nền tảng cho lộ trình Game Research; đọc dần theo các cột mốc.'},
+ {id:nid(),tr:'game',title:'MDA: A Formal Approach to Game Design and Game Research',authors:'Robin Hunicke, Marc LeBlanc, Robert Zubek',year:2004,venue:'AAAI Workshop on Challenges in Game AI',doi:'',status:'Chưa đọc',dateRead:'',tags:'game design',problem:'',method:'',findings:'',limitations:'',comments:'Đọc trong tuần 1 của lộ trình game.'},
+ {id:nid(),tr:'game',title:'Search-Based Procedural Content Generation: A Taxonomy and Survey',authors:'Julian Togelius, Georgios N. Yannakakis, Kenneth O. Stanley, Cameron Browne',year:2011,venue:'IEEE Transactions on Computational Intelligence and AI in Games 3(3)',doi:'10.1109/TCIAIG.2011.2148116',status:'Chưa đọc',dateRead:'',tags:'PCG, tổng quan',problem:'',method:'',findings:'',limitations:'',comments:'Đọc phần mở đầu ở tuần 1; đọc kỹ ở cột mốc PCG.'},
+ {id:nid(),tr:'game',title:'A Survey of Monte Carlo Tree Search Methods',authors:'Cameron B. Browne, Edward Powley, Daniel Whitehouse, Simon M. Lucas, Peter I. Cowling, Philipp Rohlfshagen, Stephen Tavener, Diego Perez, Spyridon Samothrakis, Simon Colton',year:2012,venue:'IEEE Transactions on Computational Intelligence and AI in Games 4(1)',doi:'10.1109/TCIAIG.2012.2186810',status:'Chưa đọc',dateRead:'',tags:'MCTS, tổng quan',problem:'',method:'',findings:'',limitations:'',comments:'Đọc ở cột mốc Tìm kiếm đối kháng và MCTS.'});
+ s.research.notes.push({id:nid(),tr:'game',title:'Nơi công bố nghiên cứu game cần tìm hiểu',date:start,body:'IEEE Conference on Games (CoG), AAAI AIIDE, FDG (Foundations of Digital Games), ACM CHI PLAY, IEEE Transactions on Games. Kiểm tra phạm vi, hạn nộp và chỉ mục trên trang chính thức trước khi chọn.'});
+ return s}
+function gameOffer(){if(!S.settings||trOn())return'';return'<section class="pn" style="margin-bottom:22px"><h2>Thêm lộ trình Game Research</h2><p>Lộ trình 12 tháng song song: lập trình game, game AI, PCG, reinforcement learning trong game, player modeling và phương pháp nghiên cứu game. Có cột mốc, 13 kỹ năng, 7 ngày nhiệm vụ đầu tiên và tài liệu gốc. Dữ liệu lộ trình AI giữ nguyên.</p><form id="gamef" class="grid g4"><label>Ngày bắt đầu<input type="date" name="start" id="gm_s" value="'+today()+'"></label><label>Giờ mỗi ngày cho game<input type="number" step="0.5" min="0.5" max="8" name="hours" id="gm_h" value="1.5"></label><div style="align-self:end;margin-bottom:12px"><button class="p" type="submit">Thêm lộ trình</button></div></form><p class="meta">Mặc định 1,5 h/ngày, cộng với '+esc(S.settings.hours)+' h của lộ trình AI. Có thể đổi trong Dữ liệu &amp; sao lưu → Cài đặt.</p></section>'}
+
+/* ---------- derived ---------- */
+function dayStat(d){const ts=TS().filter(t=>t.date===d),n=ts.length,done=ts.filter(t=>t.status==='done').length;return{ts,n,done,est:sum(ts,t=>t.est),act:sum(ts,t=>t.act),p:n?done/n:0}}
+function weekOf(d){return Math.floor(diff(S.settings.startDate,d)/7)+1}
+function weekRange(n){const a=add(S.settings.startDate,(n-1)*7);return[a,add(a,6)]}
+function overview(){const st=startOf(),t=today(),end=add(addM(st,12),-1),tot=diff(st,end)+1,dn=diff(st,t)+1;
+ const TT=TS();const by={};for(const x of TT){const o=by[x.date]||(by[x.date]={n:0,done:0,act:0});o.n++;if(x.status==='done')o.done++;o.act+=+x.act||0}
+ const studied=d=>by[d]&&(by[d].act>0||by[d].done>0);
+ const past=Object.keys(by).filter(d=>d<=t);
+ let streak=0,d=studied(t)?t:add(t,-1);while(studied(d)){streak++;d=add(d,-1)}
+ const ms=MS();const curs=ms.filter(m=>m.start<=t&&t<=m.end);const cur=curs[0]||(dn<1?ms[0]:ms[ms.length-1]);
+ return{t,tot,dn,end,timeP:dn/tot,week:Math.max(1,Math.floor((dn-1)/7)+1),studied:past.filter(studied).length,full:past.filter(d=>by[d].n&&by[d].done===by[d].n).length,min:sum(S.tasks,x=>x.act),streak,
+  curs,overdue:TT.filter(x=>x.date<t&&x.status!=='done').sort((a,b)=>a.date<b.date?-1:1),msP:ms.length?sum(ms,m=>m.status==='done'?100:m.prog)/ms.length/100:0,msDone:ms.filter(m=>m.status==='done').length,cur,
+  up:ms.filter(m=>m.status!=='done'&&m.end>=t).sort((a,b)=>a.end<b.end?-1:1).slice(0,3),late:ms.filter(m=>m.status!=='done'&&m.end<t)}}
+const skAvg=a=>a.length?sum(a,s=>s.score)/a.length:0;
+
+/* ---------- charts ---------- */
+const figs={};const ro=new ResizeObserver(es=>{for(const e of es){const f=figs[e.target.id];if(f)f(e.target)}});
+function fig(id){return'<div class="fig" id="'+id+'"><svg role="img"></svg></div>'}
+function bars(rows){return el=>{const s=el.firstChild,W=el.clientWidth,H=el.clientHeight;if(!W)return;const sm=W<520,L=34,B=26,T=10,iw=W-L-6,ih=H-B-T;
+ const mx=Math.max(1,...rows.map(r=>Math.max(r.a,r.b)));const top=Math.ceil(mx);const bw=iw/rows.length;let o='';
+ for(let i=0;i<=top;i+=top>6?2:1){const y=T+ih-ih*i/top;o+='<line x1="'+L+'" x2="'+(W-6)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y+4)+'" font-size="11" text-anchor="end" fill="var(--mut)">'+i+'h</text>'}
+ rows.forEach((r,i)=>{const x=L+i*bw,w=Math.max(2,bw*.36),ha=ih*r.a/top,hb=ih*r.b/top;
+  o+='<rect x="'+(x+bw*.12)+'" y="'+(T+ih-ha)+'" width="'+w+'" height="'+ha+'" fill="var(--sl2)"><title>'+esc(r.l)+': kế hoạch '+r.a.toFixed(1)+' h</title></rect>';
+  o+='<rect x="'+(x+bw*.12+w)+'" y="'+(T+ih-hb)+'" width="'+w+'" height="'+hb+'" fill="'+(r.hi?'var(--red)':'var(--sl)')+'"><title>'+esc(r.l)+': thực tế '+r.b.toFixed(1)+' h</title></rect>';
+  if(!sm||(rows.length-1-i)%2===0)o+='<text x="'+(x+bw/2)+'" y="'+(H-8)+'" font-size="11" text-anchor="middle" fill="var(--mut)">'+esc(r.l)+'</text>'});
+ s.setAttribute('viewBox','0 0 '+W+' '+H);s.innerHTML=o}}
+function line(pts){return el=>{const s=el.firstChild,W=el.clientWidth,H=el.clientHeight;if(!W)return;const L=34,B=26,T=12,iw=W-L-12,ih=H-B-T;let o='';
+ [0,20,40,60,80,100].forEach(v=>{const y=T+ih-ih*v/100;o+='<line x1="'+L+'" x2="'+(W-12)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y+4)+'" font-size="11" text-anchor="end" fill="var(--mut)">'+v+'</text>'});
+ if(pts.length){const xs=pts.map(p=>parse(p.d).getTime()),x0=Math.min(...xs),x1=Math.max(...xs,x0+864e5);const X=t=>L+iw*(t-x0)/(x1-x0),Y=v=>T+ih-ih*v/100;
+  o+='<polyline fill="none" stroke="var(--sl)" stroke-width="2.5" points="'+pts.map((p,i)=>X(xs[i])+','+Y(p.v)).join(' ')+'"/>';
+  pts.forEach((p,i)=>{o+='<circle cx="'+X(xs[i])+'" cy="'+Y(p.v)+'" r="4" fill="var(--sl)"><title>'+esc(sh(p.d))+': '+p.v.toFixed(1)+'</title></circle>'});
+  o+='<text x="'+L+'" y="'+(H-8)+'" font-size="11" fill="var(--mut)">'+esc(sh(pts[0].d))+'</text><text x="'+(W-12)+'" y="'+(H-8)+'" font-size="11" text-anchor="end" fill="var(--mut)">'+esc(sh(pts[pts.length-1].d))+'</text>'}
+ s.setAttribute('viewBox','0 0 '+W+' '+H);s.innerHTML=o}}
+
+/* ---------- small UI helpers ---------- */
+const bar=(p,c='')=>'<div class="bar '+c+'"><i style="width:'+pct(p)+'%"></i></div>';
+const badge=s=>'<span class="bad b-'+s+'">'+esc(STN[s])+'</span>';
+const opts=(arr,v)=>arr.map(o=>{const[k,l]=Array.isArray(o)?o:[o,o];return'<option value="'+esc(k)+'"'+(String(k)===String(v)?' selected':'')+'>'+esc(l)+'</option>'}).join('');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3200)}
+function head(t,s,r=''){return'<div class="head"><div><h1>'+t+'</h1>'+(s?'<p class="sub">'+s+'</p>':'')+'</div><div class="row">'+r+'</div></div>'}
+function fld(f,v){const[k,l,ty,w,o]=f;const id='f_'+k,c=w==='w'?' class="w"':'';v=v??'';
+ if(ty==='area')return'<label'+c+'>'+esc(l)+'<textarea id="'+id+'" name="'+k+'">'+esc(v)+'</textarea></label>';
+ if(ty==='sel')return'<label'+c+'>'+esc(l)+'<select id="'+id+'" name="'+k+'">'+opts(o||w,v)+'</select></label>';
+ return'<label'+c+'>'+esc(l)+'<input id="'+id+'" name="'+k+'" type="'+ty+'"'+(ty==='number'?' step="any"':'')+' value="'+esc(v)+'"></label>'}
+let onSub=null;
+function modal(title,body,sub,extra=''){$('#dlg').innerHTML='<form id="mf" novalidate><h2 style="margin-bottom:16px">'+esc(title)+'</h2>'+body+'<div class="row" style="margin-top:8px">'+extra+'<span class="sp"></span><button type="button" data-a="close">Hủy</button><button class="p" type="submit">Lưu</button></div></form>';onSub=sub;$('#ov').hidden=false;const f=$('#dlg input,#dlg textarea,#dlg select');if(f)f.focus()}
+function close(){$('#ov').hidden=true;onSub=null;U.arm=''}
+const M=()=>{if(P.mode==='loading'){toast('Đang kết nối kho dữ liệu, vui lòng đợi vài giây…');return false}return true};
+
+/* ---------- views ---------- */
+function vOnboard(){const l=P.offer||(P.mode!=='cloud'?lsLoad():null);
+ return head('Bắt đầu lộ trình 12 tháng','Tạo kế hoạch ban đầu: 12 cột mốc, 26 kỹ năng với điểm ước lượng ban đầu (chưa kiểm chứng) và kế hoạch chi tiết 7 ngày đầu tiên.')+
+ '<div class="grid g2"><form class="pn" id="onb"><label>Tên của bạn<input name="name" id="ob_n" value="" placeholder="Ví dụ: Minh"></label><label>Ngày bắt đầu (start date)<input type="date" name="start" id="ob_s" value="'+today()+'"></label><label>Số giờ học mỗi ngày<input type="number" step="0.5" min="1" max="10" name="hours" id="ob_h" value="3.5"></label><label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" name="game" id="ob_g" style="width:auto;min-height:0"> Thêm lộ trình Game Research song song (1,5 h/ngày)</label><button class="p" type="submit">Tạo kế hoạch</button></form>'+
+ '<div><div class="note">Bạn có thể sửa mọi thứ sau đó: ngày bắt đầu, cột mốc, nhiệm vụ và điểm kỹ năng. Điểm kỹ năng chỉ thay đổi khi bạn tự đánh giá kèm bằng chứng.</div>'+
+ (l?'<div class="note warn">Tìm thấy bản sao cục bộ lưu lúc '+esc(new Date(l.savedAt).toLocaleString('vi-VN'))+'. <button class="s" data-a="useLocal">Khôi phục bản sao này</button></div>':'')+
+ '<p>Hoặc khôi phục từ file sao lưu JSON trong mục <a href="#data" data-a="go" data-v="data">Dữ liệu &amp; sao lưu</a>.</p></div></div>'}
+
+function vDash(){const o=overview(),sk=SKL(),ds=dayStat(o.t);const nm=S.settings.name;
+ const rows=[];for(let i=13;i>=0;i--){const d=add(o.t,-i),x=dayStat(d);rows.push({l:sh(d),a:x.est/60,b:x.act/60,hi:d===o.t})}
+ figs.f14=bars(rows);
+ const before=o.dn<1;
+ return head((nm?'Chào '+esc(nm)+'. ':'')+(before?'Lộ trình bắt đầu sau '+(1-o.dn)+' ngày':'Ngày '+o.dn+'/'+o.tot+' · Tuần '+o.week+'/52'),viD(o.t)+(trOn()?' · Đang xem: '+(curTr()==='all'?'cả hai lộ trình':esc(TRN[curTr()])):'')+' · Giai đoạn hiện tại: '+((o.curs.length?o.curs:o.cur?[o.cur]:[]).map(m=>'<b>'+(trOn()&&curTr()==='all'?esc(TRN[m.tr])+', ':'')+'Tháng '+m.n+'. '+esc(m.title)+'</b>').join(' · ')||'-'),'<button class="p" data-a="go" data-v="plan">Mở kế hoạch hôm nay</button>')+
+ (G.conflict?'<div class="note warn">Dữ liệu trên GitHub Gist khác với máy này. <button class="s" data-a="go" data-v="data">Xem và chọn</button></div>':'')+(P.offer?'<div class="note warn">Có dữ liệu trên trình duyệt này khác với dữ liệu đã đồng bộ. <button class="s" data-a="go" data-v="data">Xem và chọn</button></div>':'')+gameOffer()+
+ '<div class="grid g4">'+
+ '<div class="pn kpi"><div class="l">Tiến độ thời gian 12 tháng</div><div class="v">'+pct(o.timeP)+'%</div>'+bar(o.timeP)+'<div class="l">Cột mốc: '+pct(o.msP)+'% ('+o.msDone+'/'+MS().length+' hoàn thành)</div>'+bar(o.msP,'ok')+'</div>'+
+ '<div class="pn kpi"><div class="l">Hôm nay hoàn thành</div><div class="v">'+pct(ds.p)+'%</div>'+bar(ds.p,'red')+'<div class="l">'+ds.done+'/'+ds.n+' nhiệm vụ · '+hrs(ds.act)+' / '+hrs(ds.est)+'</div></div>'+
+ '<div class="pn kpi"><div class="l">Tổng giờ học</div><div class="v num">'+hrs(o.min)+'</div><div class="l">Ngày đã học: '+o.studied+' · Ngày hoàn thành 100%: '+o.full+'</div></div>'+
+ '<div class="pn kpi"><div class="l">Chuỗi ngày học (streak)</div><div class="v">'+o.streak+' ngày</div><div class="l">Một ngày được tính khi có giờ học thực tế hoặc ≥1 nhiệm vụ hoàn thành</div></div>'+
+ '<div class="pn kpi"><div class="l">Kỹ năng trung bình</div><div class="v">'+skAvg(sk).toFixed(1)+'</div><div class="l">'+esc(LV(skAvg(sk)))+' · '+esc(LVV[LV(skAvg(sk))])+'</div></div></div>'+
+ '<div class="grid g2" style="margin-top:22px"><section class="pl"><h2>Giờ học 14 ngày gần nhất</h2>'+fig('f14',null)+'<div class="legend"><span><i style="background:var(--sl2)"></i>Kế hoạch</span><span><i style="background:var(--sl)"></i>Thực tế</span><span><i style="background:var(--red)"></i>Hôm nay</span></div></section>'+
+ '<section class="pl"><h2>Hôm nay</h2>'+(S.days[o.t]?.obj?'<p class="sub">Mục tiêu: '+esc(S.days[o.t].obj)+'</p>':'')+(ds.n?ds.ts.map(t=>'<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><select class="s" style="width:150px;min-height:36px" data-c="tst" data-id="'+t.id+'" aria-label="Trạng thái">'+opts(ST,t.status)+'</select><span class="sp'+(t.status==='done'?' meta':'')+'">'+trTag(t)+esc(CAT[t.cat][1])+': '+esc(t.title)+'</span></div>').join(''):'<div class="empty">Chưa có nhiệm vụ cho hôm nay. <button class="s" data-a="newTask" data-d="'+o.t+'">Thêm nhiệm vụ</button></div>')+'</section></div>'+
+ '<div class="grid g3" style="margin-top:22px"><section class="pl"><h2>Kỹ năng theo nhóm</h2>'+SKGL().map(([g,n])=>{const a=skAvg(sk.filter(s=>s.g===g));return'<div style="margin-top:10px"><div class="row"><span>'+esc(n)+'</span><span class="sp"></span><b class="num">'+a.toFixed(1)+'</b></div>'+bar(a/100)+'</div>'}).join('')+'</section>'+
+ '<section class="pl"><h2>Cột mốc sắp tới</h2>'+(o.late.length?'<div class="note warn">'+o.late.length+' cột mốc đã quá hạn nhưng chưa hoàn thành.</div>':'')+(o.up.map(m=>'<div class="card"><b>'+trTag(m)+'Tháng '+m.n+'. '+esc(m.title)+'</b><div class="meta">Hạn '+esc(viD(m.end))+' · còn '+diff(o.t,m.end)+' ngày · '+esc(MSTN[m.status])+'</div>'+bar((m.status==='done'?100:m.prog)/100,'ok')+'</div>').join('')||'<div class="empty">Không có cột mốc sắp tới.</div>')+'</section>'+
+ '<section class="pl"><div class="row"><h2>Nhiệm vụ quá hạn</h2><span class="sp"></span>'+(o.overdue.length?'<button class="s" data-a="moveAll">Dời tất cả sang hôm nay</button>':'')+'</div>'+(o.overdue.slice(0,8).map(t=>'<div class="card"><div class="row"><b class="num" style="color:var(--red)">'+sh(t.date)+'</b><span class="sp">'+trTag(t)+esc(t.title)+'</span></div><div class="row meta">'+badge(t.status)+'<span class="sp"></span><button class="s" data-a="moveToday" data-id="'+t.id+'">→ Hôm nay</button><button class="s" data-a="editTask" data-id="'+t.id+'">Sửa</button></div></div>').join('')||'<div class="empty">Không có nhiệm vụ quá hạn.</div>')+(o.overdue.length>8?'<p class="meta">và '+(o.overdue.length-8)+' nhiệm vụ khác, xem trong Kế hoạch ngày → Tất cả nhiệm vụ.</p>':'')+'</section></div>'}
+
+function taskRow(t,showDate){return'<div class="task'+(t.status==='done'?' done':'')+'"><div><select data-c="tst" data-id="'+t.id+'" aria-label="Trạng thái" style="min-height:38px;padding:6px">'+opts(ST,t.status)+'</select></div>'+
+ '<div><div class="tt">'+(showDate?'<span class="num meta">'+sh(t.date)+' · </span>':'')+trTag(t)+esc(t.title)+'</div>'+(t.detail?'<div class="meta">'+esc(t.detail)+'</div>':'')+(t.deliv?'<div class="meta">Sản phẩm: '+esc(t.deliv)+'</div>':'')+(t.notes?'<div class="meta">Ghi chú: '+esc(t.notes)+'</div>':'')+
+ '<div class="tm" style="margin-top:6px"><span>Dự kiến '+(+t.est||0)+' phút</span><label style="margin:0;display:flex;gap:6px;align-items:center">Thực tế<input type="number" min="0" step="5" value="'+(+t.act||0)+'" data-c="tact" data-id="'+t.id+'" aria-label="Thời gian thực tế (phút)"></label>phút</div></div>'+
+ '<div class="row" style="justify-content:flex-end"><button class="s" data-a="editTask" data-id="'+t.id+'">Sửa</button><button class="s" data-a="tomorrow" data-id="'+t.id+'" title="Dời sang ngày hôm sau">→ Ngày sau</button></div></div>'}
+function vPlan(){const tg='<div class="tabs" style="margin:0"><button data-a="pm" data-v="day" aria-pressed="'+(U.pm==='day')+'">Theo ngày</button><button data-a="pm" data-v="list" aria-pressed="'+(U.pm==='list')+'">Tất cả nhiệm vụ</button></div>';
+ if(U.pm==='list')return vList(tg);
+ const d=U.day,x=dayStat(d),di=S.days[d]||{obj:'',note:''},dn=diff(startOf(),d)+1;
+ const delivs=x.ts.filter(t=>t.deliv);
+ return head('Kế hoạch ngày',viD(d)+(dn>=1?' · Ngày '+dn+' · Tuần '+weekOf(d):' · trước ngày bắt đầu'),tg)+
+ '<div class="row" style="margin-bottom:16px"><button data-a="day" data-n="-1" aria-label="Ngày trước">‹ Trước</button><input type="date" id="dpick" data-c="dpick" value="'+d+'" style="width:auto"><button data-a="day" data-n="1" aria-label="Ngày sau">Sau ›</button><button data-a="day" data-n="0">Hôm nay</button><span class="sp"></span><button class="p" data-a="newTask" data-d="'+d+'">+ Thêm nhiệm vụ</button></div>'+
+ '<div class="grid g2"><div class="pn"><label>Mục tiêu chính của ngày (main objective)<input id="dobj" data-c="dobj" value="'+esc(di.obj)+'" placeholder="Ví dụ: Hiểu chain rule và áp dụng vào gradient"></label><label style="margin:0">Ghi chú ngày<textarea id="dnote" data-c="dnote" style="min-height:60px">'+esc(di.note)+'</textarea></label></div>'+
+ '<div class="pn kpi"><div class="l">Hoàn thành trong ngày (tự tính: nhiệm vụ Hoàn thành / tổng)</div><div class="v">'+pct(x.p)+'%</div>'+bar(x.p,'red')+'<div class="row l"><span>'+x.done+'/'+x.n+' nhiệm vụ</span><span class="sp"></span><span class="num">Dự kiến '+hrs(x.est)+' · Thực tế '+hrs(x.act)+'</span></div>'+(x.est>hoursOf()*60+30?'<div class="note warn">Kế hoạch ngày vượt quỹ thời gian '+hoursOf()+' h. Cân nhắc dời bớt nhiệm vụ.</div>':'')+
+ '<div class="l" style="margin-top:10px">Sản phẩm cần nộp (expected deliverables)</div><ul style="margin:4px 0 0;padding-left:20px;font-size:14px">'+(delivs.map(t=>'<li>'+esc(t.deliv)+'</li>').join('')||'<li class="meta">Chưa có</li>')+'</ul></div></div>'+
+ CATS.map(c=>{const[k,vi,en]=c;const ts=x.ts.filter(t=>t.cat===k);if(!ts.length&&(k==='other'||!catOn(c)))return'';return'<section class="cat"><h3>'+esc(vi)+' <small>'+esc(en)+'</small><span class="sp"></span><button class="s" data-a="newTask" data-d="'+d+'" data-cat="'+k+'">+ Thêm</button></h3>'+(ts.map(t=>taskRow(t)).join('')||'<div class="meta" style="padding:8px 0;border-top:1px solid var(--line)">Chưa có nhiệm vụ.</div>')+'</section>'}).join('')}
+function vList(tg){const f=U.f,q=f.q.toLowerCase();
+ const ts=TS().filter(t=>(!q||(t.title+' '+t.detail+' '+t.deliv+' '+t.notes).toLowerCase().includes(q))&&(!f.st||t.status===f.st)&&(!f.cat||t.cat===f.cat)&&(!f.from||t.date>=f.from)&&(!f.to||t.date<=f.to)&&(f.st!=='overdue'||true)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+ return head('Tất cả nhiệm vụ',ts.length+' nhiệm vụ khớp bộ lọc · '+hrs(sum(ts,t=>t.act))+' thực tế / '+hrs(sum(ts,t=>t.est))+' dự kiến',tg)+
+ '<div class="grid g4" style="margin-bottom:12px"><label>Tìm kiếm<input id="fq" data-c="fq" value="'+esc(f.q)+'" placeholder="Tiêu đề, sản phẩm, ghi chú"></label><label>Trạng thái<select id="fst" data-c="fst"><option value="">Tất cả</option>'+opts(ST,f.st)+'</select></label><label>Mảng<select id="fcat" data-c="fcat"><option value="">Tất cả</option>'+opts(CATS.filter(catOn).map(c=>[c[0],c[1]]),f.cat)+'</select></label><label>Từ ngày<input type="date" id="ffrom" data-c="ffrom" value="'+f.from+'"></label><label>Đến ngày<input type="date" id="fto" data-c="fto" value="'+f.to+'"></label></div>'+
+ '<div class="row" style="margin-bottom:8px"><button class="s" data-a="fclear">Xóa bộ lọc</button><span class="sp"></span><button class="p" data-a="newTask" data-d="'+today()+'">+ Thêm nhiệm vụ</button></div>'+
+ (ts.map(t=>taskRow(t,true)).join('')||'<div class="empty">Không có nhiệm vụ nào khớp bộ lọc.</div>')}
+function taskForm(t,d,cat){const e=t||{date:d||today(),cat:cat||(curTr()==='game'?'gdev':'math'),title:'',detail:'',est:30,act:0,deliv:'',status:'todo',notes:'',tr:CAT[cat]&&CAT[cat][3]==='game'?'game':defTr()};
+ const body='<div class="fg">'+fld(['title','Tiêu đề nhiệm vụ *','text','w'],e.title)+fld(['date','Ngày (đổi để dời lịch)','date'],e.date)+fld(['cat','Mảng','sel',CATS.filter(c=>catOn(c)||c[0]===e.cat).map(c=>[c[0],c[1]+' ('+c[2]+')'])],e.cat)+trFld(e.tr)+fld(['status','Trạng thái','sel',ST],e.status)+fld(['est','Thời gian dự kiến (phút)','number'],e.est)+fld(['act','Thời gian thực tế (phút)','number'],e.act)+fld(['detail','Nội dung cần học / làm','area','w'],e.detail)+fld(['deliv','Sản phẩm dự kiến (deliverable)','text','w'],e.deliv)+fld(['notes','Ghi chú','area','w'],e.notes)+'</div>';
+ modal(t?'Sửa nhiệm vụ':'Thêm nhiệm vụ',body,v=>{if(!v.title.trim())return'Hãy nhập tiêu đề.';if(!isD(v.date))return'Ngày không hợp lệ.';
+  const o={title:v.title.trim(),date:v.date,cat:v.cat,status:v.status,est:Math.max(0,+v.est||0),act:Math.max(0,+v.act||0),detail:v.detail,deliv:v.deliv,notes:v.notes,tr:v.tr==='game'?'game':v.tr==='ai'?'ai':e.tr||'ai'};
+  if(t)Object.assign(S.tasks.find(x=>x.id===t.id),o);else S.tasks.push({id:nid(),...o});toast(t?'Đã cập nhật nhiệm vụ':'Đã thêm nhiệm vụ')},
+ t?'<button type="button" class="d" data-a="delTask" data-id="'+t.id+'">'+(U.arm==='del'+t.id?'Bấm lần nữa để xóa':'Xóa')+'</button>':'')}
+
+function vWeek(){const cw=Math.max(1,weekOf(today()));if(!U.wk)U.wk=cw;const n=U.wk,[a,b]=weekRange(n),w=S.weeks[n]||{};
+ const ts=TS().filter(t=>t.date>=a&&t.date<=b),done=ts.filter(t=>t.status==='done');
+ const pr=done.filter(t=>t.cat==='prog'||t.cat==='prac').length;
+ const pap=S.papers.filter(p=>inT(p)&&p.dateRead>=a&&p.dateRead<=b),ptask=done.filter(t=>t.cat==='paper').length;
+ const ex=S.research.experiments.filter(x=>inT(x)&&x.date>=a&&x.date<=b);
+ const rows=[];for(let i=0;i<7;i++){const d=add(a,i),x=dayStat(d);rows.push({l:sh(d),a:x.est/60,b:x.act/60,hi:d===today()})}figs.fw=bars(rows);
+ const k=(l,v,s)=>'<div class="pn kpi"><div class="l">'+l+'</div><div class="v num">'+v+'</div>'+(s?'<div class="l">'+s+'</div>':'')+'</div>';
+ const ta=(id,l,ph)=>'<label>'+l+'<textarea id="w_'+id+'" data-c="wk" data-k="'+id+'" placeholder="'+esc(ph||'')+'">'+esc(w[id]||'')+'</textarea></label>';
+ return head('Đánh giá tuần '+n,viD(a)+' – '+viD(b)+(n===cw?' · tuần hiện tại':'')+(trOn()?' · Số liệu: '+(curTr()==='all'?'cả hai lộ trình':esc(TRN[curTr()])):''),'<button data-a="wk" data-n="-1">‹ Tuần trước</button><button data-a="wk" data-n="0">Tuần này</button><button data-a="wk" data-n="1">Tuần sau ›</button>')+
+ '<div class="grid g4">'+k('Giờ kế hoạch',hrs(sum(ts,t=>t.est)))+k('Giờ thực tế',hrs(sum(ts,t=>t.act)),pct(sum(ts,t=>t.act)/Math.max(1,sum(ts,t=>t.est)))+'% kế hoạch')+k('Nhiệm vụ hoàn thành',done.length+'/'+ts.length)+k('Chưa hoàn thành',ts.length-done.length,ts.filter(t=>t.status==='review').length+' cần xem lại')+k('Bài tập lập trình hoàn thành',pr,'Nhiệm vụ Lập trình + Thực hành')+k('Bài báo đã đọc',pap.length,'Theo ngày đọc xong trong Papers · '+ptask+' nhiệm vụ đọc xong')+k('Thí nghiệm',ex.length,'Theo ngày trong Nghiên cứu → Thí nghiệm')+'</div>'+
+ '<div class="grid g2" style="margin-top:22px"><section class="pl"><h2>Giờ học theo ngày</h2>'+fig('fw',null)+'<div class="legend"><span><i style="background:var(--sl2)"></i>Kế hoạch</span><span><i style="background:var(--sl)"></i>Thực tế</span></div></section>'+
+ '<section class="pl"><h2>Hoàn thành theo mảng</h2><table><thead><tr><th>Mảng</th><th class="r">Xong</th><th class="r">Tổng</th><th class="r">Giờ</th></tr></thead><tbody>'+CATS.map(([c,vi])=>{const x=ts.filter(t=>t.cat===c);return x.length?'<tr><td>'+esc(vi)+'</td><td class="r num">'+x.filter(t=>t.status==='done').length+'</td><td class="r num">'+x.length+'</td><td class="r num">'+hrs(sum(x,t=>t.act))+'</td></tr>':''}).join('')+'</tbody></table></section></div>'+
+ '<div class="grid g2" style="margin-top:22px"><div>'+ta('mastered','Khái niệm đã nắm vững (mỗi dòng một khái niệm)','Ví dụ: chain rule')+'</div><div>'+ta('revision','Khái niệm cần ôn lại','Ví dụ: hàm ngược')+'</div></div>'+
+ '<section class="pl" style="margin-top:10px"><div class="row"><h2>Đánh giá cuối tuần (weekly review)</h2><span class="sp"></span><button data-a="genWeek">'+(U.arm==='gen'?'Bấm lần nữa để ghi đè nội dung hiện có':'Tạo bản nháp từ dữ liệu tuần')+'</button></div>'+
+ '<p class="meta">Bản nháp được tạo theo quy tắc từ số liệu của tuần, không phải nhận định của chuyên gia. Hãy đọc, sửa và bổ sung bằng suy nghĩ của bạn.'+(w.savedAt?' Lưu lần cuối: '+esc(new Date(w.savedAt).toLocaleString('vi-VN'))+'.':'')+'</p>'+
+ '<div class="grid g2">'+ta('ach','1. Thành tựu (achievements)')+ta('weak','2. Điểm yếu (weaknesses)')+ta('bott','3. Điểm nghẽn học tập (bottlenecks)')+ta('impr','4. Đề xuất cải thiện (improvements)')+'</div>'+ta('next','5. Mục tiêu tuần tới (next week\'s objectives)')+'</section>'}
+function genWeek(){const n=U.wk,[a,b]=weekRange(n),ts=TS().filter(t=>t.date>=a&&t.date<=b),done=ts.filter(t=>t.status==='done'),w=S.weeks[n]||{};
+ const est=sum(ts,t=>t.est),act=sum(ts,t=>t.act),r=act/Math.max(1,est),days=new Set(ts.filter(t=>t.act>0||t.status==='done').map(t=>t.date)).size;
+ const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+ const cs=CATS.map(([c,vi])=>{const x=ts.filter(t=>t.cat===c);return{vi,n:x.length,p:x.length?x.filter(t=>t.status==='done').length/x.length:1}}).filter(c=>c.n);
+ const weakC=cs.filter(c=>c.p<.6),rev=ts.filter(t=>t.status==='review'),over=ts.filter(t=>t.act>t.est*1.5&&t.est>0),inc=ts.filter(t=>t.status!=='done');
+ const ms=MS().find(m=>m.start<=add(b,1)&&add(b,1)<=m.end);
+ const A=['- Hoàn thành '+done.length+'/'+ts.length+' nhiệm vụ ('+pct(done.length/Math.max(1,ts.length))+'%).','- Học '+hrs(act)+' trên kế hoạch '+hrs(est)+', trong '+days+'/7 ngày.',...done.slice(0,5).map(t=>'- Xong: '+t.title),...lines(w.mastered).map(x=>'- Nắm vững: '+x)];
+ const W=[...weakC.map(c=>'- '+c.vi+': chỉ hoàn thành '+pct(c.p)+'% nhiệm vụ.'),...rev.map(t=>'- Cần xem lại: '+t.title),...lines(w.revision).map(x=>'- Chưa vững: '+x)];
+ const Bn=[];if(r<.7)Bn.push('- Thời gian thực tế chỉ đạt '+pct(r)+'% kế hoạch.');if(days<5)Bn.push('- Chỉ học '+days+' ngày trong tuần, thiếu đều đặn.');if(over.length)Bn.push('- Ước lượng thời gian thấp cho '+over.length+' nhiệm vụ (thực tế > 1,5 lần dự kiến), ví dụ: '+over[0].title+'.');if(inc.length>ts.length*.4)Bn.push('- '+inc.length+' nhiệm vụ chưa hoàn thành: khối lượng tuần có thể quá lớn.');
+ const I=[];if(r<.7||inc.length>ts.length*.4)I.push('- Giảm số nhiệm vụ tuần tới khoảng 20%, ưu tiên nhiệm vụ gắn với cột mốc hiện tại.');if(over.length)I.push('- Tăng thời gian dự kiến cho loại nhiệm vụ đã bị ước lượng thấp.');if(weakC.length)I.push('- Đặt mảng '+weakC.map(c=>c.vi).join(', ')+' vào đầu buổi học, khi còn tập trung tốt.');if(rev.length||lines(w.revision).length)I.push('- Dành 30–45 phút đầu tuần để ôn các khái niệm cần xem lại, kèm bài tập tự làm.');if(!I.length)I.push('- Duy trì nhịp hiện tại; tăng độ khó bài tập một bậc.');
+ const N=[ms?'- Bám cột mốc Tháng '+ms.n+': '+ms.title+'.':'',inc.length?'- Hoàn thành '+inc.length+' nhiệm vụ còn lại: '+inc.slice(0,4).map(t=>t.title).join('; ')+(inc.length>4?'…':''):'',...lines(w.revision).slice(0,3).map(x=>'- Ôn lại: '+x)].filter(Boolean);
+ S.weeks[n]={...w,ach:A.join('\n'),weak:(W.length?W:['- Chưa thấy điểm yếu rõ ràng từ số liệu; hãy tự bổ sung.']).join('\n'),bott:(Bn.length?Bn:['- Không phát hiện điểm nghẽn rõ ràng từ số liệu.']).join('\n'),impr:I.join('\n'),next:N.join('\n')||'- Xác định mục tiêu theo cột mốc hiện tại.',savedAt:new Date().toISOString()}}
+
+function vSkills(){const sk=SKL(),q=U.skq.toLowerCase();
+ const ev=[];for(const s of sk)for(const h of s.hist)ev.push(h.date);const ds=[...new Set(ev)].filter(isD).sort();
+ const pts=ds.map(d=>({d,v:skAvg(sk.map(s=>{const hs=s.hist.filter(h=>h.date<=d).sort((a,b)=>a.date<b.date?-1:1);return{score:hs.length?hs[hs.length-1].score:0}}))}));figs.fsk=line(pts);
+ const list=sk.filter(s=>(!q||(s.en+' '+s.vi).toLowerCase().includes(q))&&(!U.skg||s.g===U.skg)&&(!U.skl||LV(s.score)===U.skl));
+ return head('Kỹ năng','Điểm 0–100 chỉ thay đổi khi bạn tự đánh giá kèm bằng chứng. Hoàn thành nhiệm vụ không tự động tăng điểm.')+
+ '<div class="grid g2"><section class="pn"><div class="row"><h2>Trung bình: '+skAvg(sk).toFixed(1)+'</h2><span class="sp"></span><span class="bad">'+esc(LV(skAvg(sk)))+'</span></div>'+SKGL().map(([g,n])=>{const a=skAvg(sk.filter(s=>s.g===g));return'<div style="margin-top:10px"><div class="row"><span>'+esc(n)+'</span><span class="sp"></span><b class="num">'+a.toFixed(1)+'</b></div>'+bar(a/100)+'</div>'}).join('')+
+ '<p class="meta" style="margin-top:12px">Thang: 0–20 Beginner · 21–40 Basic · 41–60 Intermediate · 61–80 Advanced · 81–100 Research-ready</p></section>'+
+ '<section class="pl"><h2>Điểm trung bình theo thời gian</h2>'+fig('fsk',null)+'<p class="meta">Mỗi điểm là một ngày có đánh giá mới.</p></section></div>'+
+ '<div class="grid g4" style="margin:22px 0 6px"><label>Tìm kỹ năng<input id="skq" data-c="skq" value="'+esc(U.skq)+'"></label><label>Nhóm<select id="skg" data-c="skg"><option value="">Tất cả</option>'+opts(SKGL().map(g=>[g[0],g[1]]),U.skg)+'</select></label><label>Cấp độ<select id="skl" data-c="skl"><option value="">Tất cả</option>'+opts(Object.keys(LVV).map(k=>[k,k+' · '+LVV[k]]),U.skl)+'</select></label></div>'+
+ '<table class="stack"><thead><tr><th>Kỹ năng</th><th>Điểm</th><th>Cấp độ</th><th>Bằng chứng gần nhất</th><th></th></tr></thead><tbody>'+list.map(s=>{const h=s.hist[s.hist.length-1];return'<tr><td><b>'+esc(s.en)+'</b><div class="meta">'+esc(s.vi)+'</div></td><td style="min-width:140px"><b class="num">'+s.score+'</b>'+bar(s.score/100)+'</td><td><span class="bad">'+esc(LV(s.score))+'</span></td><td class="meta">'+(h?esc(h.date)+' · '+esc(h.type)+': '+esc(h.ev.slice(0,90))+(h.ev.length>90?'…':''):'Chưa có')+'</td><td><button class="s" data-a="skill" data-id="'+s.id+'">Đánh giá</button></td></tr>'}).join('')+'</tbody></table>'+(list.length?'':'<div class="empty">Không có kỹ năng khớp bộ lọc.</div>')}
+function skillForm(id){const s=S.skills.find(x=>x.id===id);const hs=s.hist.slice().sort((a,b)=>a.date<b.date?1:-1);
+ modal('Đánh giá: '+s.en,'<p class="meta" style="margin-top:-8px">'+esc(s.vi)+' · Điểm hiện tại <b>'+s.score+'</b> ('+esc(LV(s.score))+')</p><div class="fg">'+fld(['score','Điểm mới (0–100) *','number'],s.score)+fld(['date','Ngày đánh giá','date'],today())+fld(['type','Loại bằng chứng *','sel',EVT],'Bài kiểm tra')+fld(['url','Link bằng chứng (https://…)','text'],'')+fld(['ev','Mô tả bằng chứng * (bạn đã làm được gì, kết quả bao nhiêu)','area','w'],'')+'</div>'+
+ '<h3 style="margin-top:6px">Lịch sử đánh giá</h3><ul class="hist">'+(hs.map(h=>'<li><b class="num">'+h.score+'</b> · '+esc(h.date)+' · '+esc(h.type)+': '+esc(h.ev)+(link(h.url)?' <a href="'+esc(link(h.url))+'" target="_blank" rel="noopener">link</a>':'')+' <button type="button" class="s" data-a="delHist" data-sk="'+s.id+'" data-id="'+h.id+'">'+(U.arm==='h'+h.id?'Bấm lần nữa để xóa':'Xóa')+'</button></li>').join('')||'<li class="meta">Chưa có</li>')+'</ul>',
+ v=>{const sc=Number(v.score);if(v.score===''||!(sc>=0&&sc<=100))return'Điểm phải từ 0 đến 100.';if(v.ev.trim().length<10)return'Cần mô tả bằng chứng (ít nhất 10 ký tự).';if(!isD(v.date))return'Ngày không hợp lệ.';
+  s.hist.push({id:nid(),date:v.date,score:Math.round(sc),type:v.type,ev:v.ev.trim(),url:v.url.trim()});s.hist.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);s.score=s.hist[s.hist.length-1].score;toast('Đã cập nhật '+s.en+': '+s.score)})}
+
+function vResearch(){const r=RSK[U.rs],q=U.rq.toLowerCase(),items=(U.rs==='papers'?S.papers:S.research[U.rs]).filter(inT);
+ const stF=r.f.find(f=>f[0]==='status');
+ const list=items.filter(x=>(!q||r.f.some(f=>String(x[f[0]]??'').toLowerCase().includes(q)))&&(!U.rst||x.status===U.rst)).slice().sort(U.rs==='papers'?(a,b)=>(+b.year||0)-(+a.year||0):(a,b)=>String(b.date||'').localeCompare(String(a.date||''))||0);
+ const tabs='<div class="tabs">'+RS.map(x=>'<button data-a="rs" data-v="'+x.k+'" aria-pressed="'+(x.k===U.rs)+'">'+esc(x.n)+' <span class="meta">'+(x.k==='papers'?S.papers:S.research[x.k]).filter(inT).length+'</span></button>').join('')+'</div>';
+ let body;
+ if(U.rs==='baselines')body='<div class="scroll"><table class="stack"><thead><tr><th>Method</th><th>Dataset</th><th>Metric</th><th class="r">Công bố</th><th class="r">Tái lập</th><th class="r">Chênh lệch</th><th></th></tr></thead><tbody>'+list.map(x=>{const dlt=(x.reported!==''&&x.reproduced!==''&&x.reported!=null&&x.reproduced!=null)?(+x.reproduced-+x.reported):null;return'<tr><td><b>'+trTag(x)+esc(x.title)+'</b>'+(link(x.source)?' <a href="'+esc(link(x.source))+'" target="_blank" rel="noopener">nguồn</a>':'')+'</td><td>'+esc(x.dataset)+'</td><td>'+esc(x.metric)+'</td><td class="r num">'+esc(x.reported)+'</td><td class="r num">'+esc(x.reproduced)+'</td><td class="r num">'+(dlt===null||isNaN(dlt)?'':(dlt>0?'+':'')+(+dlt.toFixed(4)))+'</td><td><button class="s" data-a="ritem" data-id="'+x.id+'">Sửa</button></td></tr>'}).join('')+'</tbody></table></div>';
+ else body=list.map(x=>{const lk=link(x.doi||x.url);return'<div class="card"><div class="row"><b>'+trTag(x)+esc(x.title||'(chưa có tiêu đề)')+'</b>'+(x.status?' <span class="bad">'+esc(x.status)+'</span>':'')+'<span class="sp"></span>'+(lk?'<a href="'+esc(lk)+'" target="_blank" rel="noopener">Mở link</a>':'')+'<button class="s" data-a="ritem" data-id="'+x.id+'">Sửa</button></div>'+
+  (U.rs==='papers'?'<div class="meta">'+esc([x.authors,x.year,x.venue].filter(Boolean).join(' · '))+(x.dateRead?' · đọc xong '+esc(x.dateRead):'')+'</div>':'')+
+  r.f.filter(f=>f[2]==='area'||(f[0]!=='title'&&f[0]!=='status'&&U.rs!=='papers')).filter(f=>x[f[0]]&&!['doi','url'].includes(f[0])).map(f=>'<p><span class="meta">'+esc(f[1])+':</span> '+esc(x[f[0]])+'</p>').join('')+'</div>'}).join('');
+ return head('Không gian nghiên cứu',esc(r.en)+' · Ghi rõ đâu là kết quả đã được công bố, đâu là giả thuyết hay suy nghĩ của bạn.')+tabs+
+ '<div class="grid g4" style="margin-bottom:6px"><label>Tìm trong '+esc(r.n)+'<input id="rq" data-c="rq" value="'+esc(U.rq)+'"></label>'+(stF?'<label>Trạng thái<select id="rst" data-c="rst"><option value="">Tất cả</option>'+opts(stF[3],U.rst)+'</select></label>':'')+'<div style="align-self:end;margin-bottom:12px"><button class="p" data-a="ritem">+ Thêm mục</button></div></div>'+
+ (list.length?body:'<div class="empty">'+(items.length?'Không có mục nào khớp tìm kiếm.':'Chưa có mục nào trong '+esc(r.n)+'.')+'</div>')}
+function rForm(id){const r=RSK[U.rs],arr=U.rs==='papers'?S.papers:S.research[U.rs],x=id?arr.find(i=>i.id===id):null;
+ modal((x?'Sửa: ':'Thêm: ')+r.n,'<div class="fg">'+r.f.map(f=>fld(f,x?x[f[0]]:(f[2]==='date'&&f[0]!=='dateRead'&&f[0]!=='deadline'?today():undefined))).join('')+trFld(x?x.tr:'')+'</div>',v=>{if(!String(v.title||'').trim())return'Hãy nhập trường đầu tiên.';if(v.year!==undefined&&v.year!==''&&!(+v.year>1900&&+v.year<2100))return'Năm không hợp lệ.';
+  if(x)Object.assign(x,v);else arr.push({id:nid(),tr:defTr(),...v});toast('Đã lưu')},x?'<button type="button" class="d" data-a="delR" data-id="'+x.id+'">'+(U.arm==='r'+x.id?'Bấm lần nữa để xóa':'Xóa')+'</button>':'')}
+
+function vMiles(){const t=today(),grp=trOn()&&curTr()==='all'?TRK.map(x=>x[0]):[curTr()==='all'?'ai':curTr()];
+ const st=k=>k==='game'?S.settings.game.start:S.settings.startDate;
+ return head('Cột mốc 12 tháng',grp.map(k=>(trOn()?esc(TRN[k])+': ':'')+viD(st(k))+' – '+viD(add(addM(st(k),12),-1))).join(' · ')+'. Sửa cột mốc khi tiến độ thực tế thay đổi.','<button data-a="realign">'+(U.arm==='realign'?'Bấm lần nữa để xác nhận':'Căn lại ngày theo ngày bắt đầu')+'</button><button class="p" data-a="mile">+ Thêm cột mốc</button>')+
+ gameOffer()+grp.map(k=>(grp.length>1?'<h2 style="margin:26px 0 6px">'+esc(TRN[k])+'</h2>':'')+S.milestones.filter(m=>(m.tr||'ai')===k).sort((a,b)=>a.start<b.start?-1:a.start>b.start?1:a.n-b.n).map(m=>{const cur=m.start<=t&&t<=m.end,late=m.status!=='done'&&m.end<t,p=(m.status==='done'?100:m.prog)/100;
+ return'<div class="ms'+(cur?' cur':'')+'"><div class="mn">'+m.n+'</div><div><div class="row"><h3 style="font-size:18px">'+esc(m.title)+'</h3><span class="bad b-'+(late?'late':m.status)+'">'+esc(late&&m.status!=='late'?'Quá hạn':MSTN[m.status])+'</span>'+(cur?'<span class="bad b-late">Đang diễn ra</span>':'')+'<span class="sp"></span><button class="s" data-a="mile" data-id="'+m.id+'">Sửa</button></div>'+
+ '<div class="meta num">'+esc(viD(m.start))+' – '+esc(viD(m.end))+'</div>'+(m.desc?'<p style="margin:6px 0">'+esc(m.desc)+'</p>':'')+(m.deliv?'<div class="meta">Sản phẩm: '+esc(m.deliv)+'</div>':'')+(m.notes?'<div class="meta">Ghi chú: '+esc(m.notes)+'</div>':'')+
+ '<div class="row" style="margin-top:6px"><div class="sp">'+bar(p,'ok')+'</div><b class="num">'+pct(p)+'%</b></div></div></div>'}).join('')).join('')+(MS().length?'':'<div class="empty">Chưa có cột mốc.</div>')}
+function mileForm(id){const m=id?S.milestones.find(x=>x.id===id):null,e=m||{tr:defTr(),n:S.milestones.filter(x=>x.tr===defTr()).length+1,title:'',desc:'',deliv:'',start:today(),end:add(today(),30),status:'todo',prog:0,notes:''};
+ modal(m?'Sửa cột mốc':'Thêm cột mốc','<div class="fg">'+fld(['title','Tên cột mốc *','text','w'],e.title)+fld(['n','Tháng số','number'],e.n)+fld(['status','Trạng thái','sel',MST],e.status)+fld(['start','Bắt đầu','date'],e.start)+fld(['end','Kết thúc (hạn)','date'],e.end)+fld(['prog','Tiến độ tự đánh giá (%)','number'],e.prog)+fld(['desc','Nội dung','area','w'],e.desc)+fld(['deliv','Sản phẩm cần đạt','area','w'],e.deliv)+fld(['notes','Ghi chú điều chỉnh','area','w'],e.notes)+trFld(e.tr)+'</div>',
+ v=>{if(!v.title.trim())return'Hãy nhập tên.';if(!isD(v.start)||!isD(v.end)||v.end<v.start)return'Ngày bắt đầu/kết thúc không hợp lệ.';const o={...v,title:v.title.trim(),n:+v.n||1,prog:Math.max(0,Math.min(100,+v.prog||0)),tr:v.tr==='game'?'game':v.tr==='ai'?'ai':e.tr||'ai'};
+  if(m)Object.assign(m,o);else S.milestones.push({id:nid(),...o});toast('Đã lưu cột mốc')},m?'<button type="button" class="d" data-a="delM" data-id="'+m.id+'">'+(U.arm==='m'+m.id?'Bấm lần nữa để xóa':'Xóa')+'</button>':'')}
+
+function exportObj(){return{app:'ai-research-lms',version:2,exportedAt:new Date().toISOString(),data:S}}
+function vData(){const st=S.settings,json=JSON.stringify(exportObj(),null,1),kb=(json.length/1024).toFixed(1);
+ const mode=P.mode==='cloud'?'<span class="dot ok"></span>Đang lưu vào kho dữ liệu riêng của Artifact (đồng bộ giữa các thiết bị khi đăng nhập cùng tài khoản)':P.mode==='loading'?'<span class="dot wa"></span>Đang kết nối…':gOn()?'<span class="dot ok"></span>Lưu trên trình duyệt này và đồng bộ lên GitHub Gist bí mật':'<span class="dot er"></span>Chỉ lưu trên trình duyệt này (localStorage)';
+ const sizes=P.mode==='cloud'?Object.entries(buckets()).map(([k,v])=>[k,JSON.stringify(v).length]).sort((a,b)=>b[1]-a[1]).slice(0,4):[];
+ return head('Dữ liệu & sao lưu','Tổng dữ liệu hiện tại: '+kb+' KB')+
+ '<div class="grid g2"><section class="pn"><h2>Trạng thái lưu trữ</h2><p>'+mode+'</p>'+(P.err?'<div class="note warn">'+esc(P.err)+'</div>':'')+(P.last?'<p class="meta">Lần lưu gần nhất: '+esc(P.last.toLocaleString('vi-VN'))+'</p>':'')+
+ (sizes.length?'<p class="meta">Nhóm dữ liệu lớn nhất (giới hạn 256 KiB mỗi nhóm): '+sizes.map(([k,v])=>esc(k)+' '+(v/1024).toFixed(1)+' KB').join(' · ')+'</p>':'')+
+ (P.offer?'<div class="note warn">Trình duyệt này có bản sao lưu lúc '+esc(new Date(P.offer.savedAt).toLocaleString('vi-VN'))+' khác với dữ liệu đã đồng bộ (thường do thay đổi khi mất kết nối). <div class="row" style="margin-top:8px"><button class="s" data-a="useLocal">'+(U.arm==='useLocal'?'Bấm lần nữa: thay dữ liệu đồng bộ bằng bản này':'Dùng bản trên trình duyệt')+'</button><button class="s" data-a="dropLocal">Giữ dữ liệu đồng bộ</button></div></div>':'')+'</section>'+
+ '<section class="pl"><h2>Giới hạn lưu trữ cần biết</h2><ul style="padding-left:20px;margin:8px 0;font-size:15px"><li>Dữ liệu nằm trong vùng riêng của tài khoản bạn trong kho dữ liệu của Artifact này. Người được chia sẻ Artifact không đọc được dữ liệu của bạn.</li><li>Cần đăng nhập Claude và có mạng. Nếu kho dữ liệu không khả dụng, ứng dụng tự chuyển sang lưu trên trình duyệt (localStorage): dữ liệu đó không đồng bộ và mất khi xóa dữ liệu trình duyệt.</li><li>Mỗi nhóm dữ liệu tối đa 256 KiB; nhiệm vụ được chia theo tháng nên đủ cho 12 tháng với ghi chú ngắn.</li><li>Sửa cùng lúc trên hai thiết bị: lần lưu sau cùng thắng.</li><li>Nếu Artifact bị xóa, dữ liệu trong kho cũng bị xóa. <b>Hãy xuất file JSON mỗi tuần.</b></li></ul></section></div>'+
+ vGist()+(S.settings&&!trOn()?'<div style="margin-top:22px">'+gameOffer()+'</div>':'')+'<div class="grid g2" style="margin-top:22px"><section class="pl"><h2>Xuất dữ liệu (export)</h2><p class="meta">Toàn bộ nhiệm vụ, kỹ năng, đánh giá tuần, nghiên cứu, bài báo và cột mốc trong một file JSON.</p><div class="row">'+(P.dl||P.ext?'<button class="p" data-a="dl">Tải file JSON</button>':'')+'<button data-a="copy">Sao chép JSON</button><button data-a="showJ">'+(U.exp?'Ẩn JSON':'Hiện JSON')+'</button></div>'+(P.dl||P.ext?'':'<p class="meta">Nút tải file không khả dụng ở chế độ xem này; hãy sao chép JSON và dán vào một file .json.</p>')+(U.exp?'<pre id="jout">'+esc(json)+'</pre>':'')+'</section>'+
+ '<section class="pl"><h2>Nhập dữ liệu (import)</h2><p class="meta">Chọn file .json đã xuất, hoặc dán nội dung JSON. Bạn sẽ xem tóm tắt trước khi thay thế.</p><label>File JSON<input type="file" accept=".json,application/json" id="impf" data-c="impf"></label><label>Hoặc dán JSON<textarea id="impt" placeholder="{&quot;app&quot;:&quot;ai-research-lms&quot;, …}"></textarea></label><button data-a="impCheck">Kiểm tra dữ liệu</button>'+
+ (U.imp?'<div class="note'+(U.imp.err?' warn':'')+'">'+(U.imp.err?esc(U.imp.err):'Hợp lệ: '+U.imp.s.tasks.length+' nhiệm vụ, '+U.imp.s.milestones.length+' cột mốc, '+U.imp.s.papers.length+' bài báo, '+Object.keys(U.imp.s.weeks).length+' đánh giá tuần, '+U.imp.s.skills.filter(s=>s.hist.length).length+' kỹ năng có lịch sử. Ngày bắt đầu: '+esc(U.imp.s.settings?.startDate||'không có')+'.<div class="row" style="margin-top:8px"><button class="d s" data-a="impDo">'+(U.arm==='imp'?'Bấm lần nữa: thay thế toàn bộ dữ liệu':'Thay thế dữ liệu hiện tại')+'</button></div>')+'</div>':'')+'</section></div>'+
+ (st?'<div class="grid g2" style="margin-top:22px"><form class="pl" id="setf"><h2>Cài đặt</h2><label>Tên<input name="name" id="s_n" value="'+esc(st.name)+'"></label><label>Ngày bắt đầu lộ trình<input type="date" name="start" id="s_s" value="'+st.startDate+'"></label><label>Số giờ học mỗi ngày'+(st.game?' (lộ trình AI)':'')+'<input type="number" step="0.5" min="1" max="12" name="hours" id="s_h" value="'+st.hours+'"></label>'+(st.game?'<label>Ngày bắt đầu lộ trình Game<input type="date" name="gstart" id="s_gs" value="'+st.game.start+'"></label><label>Số giờ mỗi ngày cho lộ trình Game<input type="number" step="0.5" min="0.5" max="8" name="ghours" id="s_gh" value="'+st.game.hours+'"></label>':'')+'<p class="meta">Đổi ngày bắt đầu sẽ thay đổi số ngày, số tuần và tiến độ thời gian. Dùng nút "Căn lại ngày" ở mục Cột mốc nếu muốn dời các cột mốc theo.</p><button class="p" type="submit">Lưu cài đặt</button></form>'+
+ '<section class="pl"><h2>Xóa toàn bộ dữ liệu</h2><p class="meta">Không thể hoàn tác. Hãy xuất JSON trước.</p><button class="d" data-a="reset">'+(U.arm==='reset'?'Bấm lần nữa để xóa vĩnh viễn':'Xóa toàn bộ dữ liệu')+'</button></section></div>':'')}
+
+/* ---------- render ---------- */
+const views={dash:vDash,plan:vPlan,week:vWeek,skills:vSkills,research:vResearch,miles:vMiles,data:vData};
+function render(){const a=document.activeElement,fid=a&&a.id,ss=a&&a.selectionStart,se=a&&a.selectionEnd;
+ for(const b of document.querySelectorAll('#nav button'))b.toggleAttribute('aria-current',false),b.dataset.v===U.view&&b.setAttribute('aria-current','page');
+ for(const k in figs)delete figs[k];ro.disconnect();
+ $('#brand').innerHTML='Research Journey<br><small style="font:500 13px Inter,sans-serif;color:var(--mut)">'+(trOn()?'AI &amp; Game Research':'AI Research')+'</small>';
+ $('#trk').innerHTML=trOn()?'<label><span class="tl">Lộ trình đang xem</span><select id="trsel" data-c="trk" aria-label="Lộ trình đang xem">'+opts([['all','Cả hai'],...TRK],curTr())+'</select></label>':'';
+ const m=$('#main');m.innerHTML=!S.settings&&U.view!=='data'?vOnboard():views[U.view]();
+ for(const id in figs){const el=document.getElementById(id);if(el&&figs[id])ro.observe(el)}
+ if(fid&&!$('#ov').contains(a)){const e=document.getElementById(fid);if(e&&e!==a){e.focus();try{if(ss!=null)e.setSelectionRange(ss,se)}catch(x){}}}}
+function go(v){if(!views[v])v='dash';U.view=v;U.arm='';if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render();window.scrollTo(0,0)}
+
+/* ---------- actions ---------- */
+const T=id=>S.tasks.find(t=>t.id===id);
+function arm(k){if(U.arm===k){U.arm='';return true}U.arm=k;return false}
+const RO=new Set(['gPush','gPull','gOff','gRemote','gLocal','go','pm','day','wk','rs','close','showJ','copy','dl','impCheck','fclear','dropLocal']);
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+ if(b.tagName==='A')e.preventDefault();
+ if(!RO.has(a)&&a!=='useLocal'&&!M())return;
+ switch(a){
+ case'go':go(b.dataset.v);break;
+ case'pm':U.pm=b.dataset.v;render();break;
+ case'day':{const n=+b.dataset.n;U.day=n?add(U.day,n):today();render();break}
+ case'wk':{const n=+b.dataset.n;U.wk=n?Math.max(1,U.wk+n):Math.max(1,weekOf(today()));U.arm='';render();break}
+ case'rs':U.rs=b.dataset.v;U.rst='';U.rq='';render();break;
+ case'close':close();if(U.view)render();break;
+ case'newTask':taskForm(null,b.dataset.d,b.dataset.cat);break;
+ case'editTask':taskForm(T(id));break;
+ case'delTask':if(arm('del'+id)){S.tasks=S.tasks.filter(t=>t.id!==id);close();commit();toast('Đã xóa nhiệm vụ')}else{b.textContent='Bấm lần nữa để xóa'}break;
+ case'tomorrow':{const t=T(id);t.date=add(t.date,1);commit();toast('Đã dời sang '+viD(t.date));break}
+ case'moveToday':{const t=T(id);t.date=today();commit();toast('Đã dời sang hôm nay');break}
+ case'moveAll':{const t0=today();let n=0;for(const t of TS())if(t.date<t0&&t.status!=='done'){t.date=t0;n++}commit();toast('Đã dời '+n+' nhiệm vụ sang hôm nay');break}
+ case'fclear':U.f={q:'',st:'',cat:'',from:'',to:''};render();break;
+ case'genWeek':{const w=S.weeks[U.wk]||{};if(['ach','weak','bott','impr','next'].some(k=>w[k])&&!arm('gen')){render();break}genWeek();U.arm='';commit();toast('Đã tạo bản nháp đánh giá tuần');break}
+ case'skill':skillForm(id);break;
+ case'delHist':{const s=S.skills.find(x=>x.id===b.dataset.sk);if(arm('h'+id)){s.hist=s.hist.filter(h=>h.id!==id);s.score=s.hist.length?s.hist[s.hist.length-1].score:0;commit();skillForm(s.id);toast('Đã xóa mục lịch sử')}else b.textContent='Bấm lần nữa để xóa';break}
+ case'ritem':rForm(id);break;
+ case'delR':{if(arm('r'+id)){if(U.rs==='papers')S.papers=S.papers.filter(x=>x.id!==id);else S.research[U.rs]=S.research[U.rs].filter(x=>x.id!==id);close();commit();toast('Đã xóa')}else b.textContent='Bấm lần nữa để xóa';break}
+ case'mile':mileForm(id);break;
+ case'delM':if(arm('m'+id)){S.milestones=S.milestones.filter(m=>m.id!==id);close();commit();toast('Đã xóa cột mốc')}else b.textContent='Bấm lần nữa để xóa';break;
+ case'realign':if(arm('realign')){for(const[k]of TRK){if(curTr()!=='all'&&curTr()!==k)continue;const st=k==='game'?S.settings.game?.start:S.settings.startDate;if(!st)continue;S.milestones.filter(m=>(m.tr||'ai')===k).sort((a,b)=>a.n-b.n).forEach((m,i)=>{m.start=addM(st,i);m.end=add(addM(st,i+1),-1)})}commit();toast('Đã căn lại ngày các cột mốc')}else render();break;
+ case'showJ':U.exp=!U.exp;render();break;
+ case'copy':try{await navigator.clipboard.writeText(JSON.stringify(exportObj(),null,1));toast('Đã sao chép JSON')}catch(x){U.exp=true;render();toast('Không sao chép tự động được. JSON đang hiển thị bên dưới để bạn tự chọn và sao chép.')}break;
+ case'dl':if(!P.dl){const u=URL.createObjectURL(new Blob([JSON.stringify(exportObj(),null,1)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='research-journey-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);break}try{await P.dl.save({filename:'research-journey-'+today()+'.json',data:JSON.stringify(exportObj(),null,1)});toast('Đã gửi file để tải xuống')}catch(x){toast('Không tải được file ('+(x.code||x.message||'bị từ chối')+'). Hãy dùng Sao chép JSON.')}break;
+ case'impCheck':{const txt=$('#impt').value.trim();if(!txt){U.imp={err:'Chưa có nội dung JSON. Hãy chọn file hoặc dán JSON.'};render();break}checkImp(txt);break}
+ case'impDo':if(!U.imp||U.imp.err)break;if(arm('imp')){S=U.imp.s;U.imp=null;P.offer=null;commit();toast('Đã nhập dữ liệu')}else render();break;
+ case'useLocal':{const l=P.offer||lsLoad();if(!l)break;if(P.mode==='loading'){toast('Đang kết nối kho dữ liệu, vui lòng đợi vài giây…');break}
+  if(S.settings&&!arm('useLocal')){render();break}S=norm(l.data);P.offer=null;U.arm='';commit();toast('Đã khôi phục bản sao trên trình duyệt');break}
+ case'dropLocal':P.offer=null;lsSave();render();break;
+ case'gPush':gPush(false);break;
+ case'gPull':gPull(true);break;
+ case'gOff':if(arm('gOff')){clearTimeout(G.t);G.cfg=null;G.conflict=null;G.err='';gSave();stat();render();toast('Đã ngắt kết nối Gist')}else render();break;
+ case'gRemote':if(G.conflict&&arm('gRemote'))gApply(G.conflict);else render();break;
+ case'gLocal':if(G.conflict&&arm('gLocal')){G.conflict=null;gPush(true)}else render();break;
+ case'reset':if(arm('reset')){S=blank();U.imp=null;commit();toast('Đã xóa toàn bộ dữ liệu')}else render();break;
+ }});
+function checkImp(txt){try{const o=JSON.parse(txt),d=o&&o.data?o.data:o;if(!d||typeof d!=='object'||!('tasks'in d||'skills'in d||'settings'in d))throw new Error('Không phải file của ứng dụng này.');const s=norm(d);if(!s.settings)throw new Error('Thiếu cài đặt (ngày bắt đầu hợp lệ).');U.imp={s}}catch(x){U.imp={err:'JSON không hợp lệ: '+x.message}}U.arm='';render()}
+document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c;if(!c)return;const v=t.value;
+ const live=['fq','fst','fcat','ffrom','fto','skq','skg','skl','rq','rst','dpick','impf','trk'];if(!live.includes(c)&&!M()){render();return}
+ switch(c){
+ case'tst':{const x=T(t.dataset.id);if(x){x.status=v;commit()}break}
+ case'tact':{const x=T(t.dataset.id);if(x){x.act=Math.max(0,+v||0);commit()}break}
+ case'dobj':case'dnote':{const d=S.days[U.day]||(S.days[U.day]={obj:'',note:''});d[c==='dobj'?'obj':'note']=v;commit(false);break}
+ case'wk':{const w=S.weeks[U.wk]||(S.weeks[U.wk]={});w[t.dataset.k]=v;w.savedAt=new Date().toISOString();commit(false);break}
+ case'dpick':if(isD(v)){U.day=v;render()}break;
+ case'trk':U.tr=v;U.skg='';U.f.cat='';try{localStorage.setItem('airlms-track',v)}catch(x){}render();break;
+ case'impf':{const f=t.files&&t.files[0];if(!f)break;f.text().then(x=>{$('#impt').value=x;checkImp(x)}).catch(()=>{U.imp={err:'Không đọc được file.'};render()});break}
+ case'fst':case'fcat':case'ffrom':case'fto':U.f[c.slice(1)]=v;render();break;
+ case'skg':case'skl':U[c]=v;render();break;
+ case'rst':U.rst=v;render();break;
+ }});
+document.addEventListener('input',e=>{const t=e.target,c=t.dataset.c;if(c==='fq'){U.f.q=t.value;render()}else if(c==='skq'){U.skq=t.value;render()}else if(c==='rq'){U.rq=t.value;render()}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(!M())return;
+ if(f.id==='mf'&&onSub){const v=Object.fromEntries(new FormData(f));const err=onSub(v);if(err){toast(err);return}close();commit();return}
+ const v=Object.fromEntries(new FormData(f));
+ if(f.id==='onb'){if(!isD(v.start))return toast('Ngày bắt đầu không hợp lệ.');S=seed(v.start,v.name.trim(),+v.hours||3.5);if(v.game)addGame(S,v.start,1.5);U.day=today();commit(false);go('dash');toast('Đã tạo kế hoạch 12 tháng')}
+ if(f.id==='gamef'){if(trOn())return;if(!isD(v.start))return toast('Ngày bắt đầu không hợp lệ.');addGame(S,v.start,Math.max(0.5,+v.hours||1.5));U.tr='all';try{localStorage.setItem('airlms-track','all')}catch(x){}commit(false);go('miles');toast('Đã thêm lộ trình Game Research');return}
+ if(f.id==='gistf'){gConnect(String(v.token||'').trim(),v.gid);return}
+ if(f.id==='setf'){if(!isD(v.start))return toast('Ngày bắt đầu không hợp lệ.');const g0=S.settings.game;if(g0&&!isD(v.gstart))return toast('Ngày bắt đầu lộ trình Game không hợp lệ.');S.settings={name:v.name.trim(),startDate:v.start,hours:Math.max(1,+v.hours||3.5)};if(g0)S.settings.game={start:v.gstart,hours:Math.max(0.5,+v.ghours||1.5)};commit();toast('Đã lưu cài đặt')}});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov'){close();render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden){close();render()}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(views[h]&&h!==U.view)go(h)});
+const h0=location.hash.slice(1);if(views[h0])U.view=h0;
+boot();
+}
+</script>
+</body>
+</html>
