@@ -32,7 +32,7 @@ st=await page.evaluate(()=>window.__store);
 const mk='m-'+today.slice(0,7);
 ok(JSON.stringify(st[mk]).includes('Test task ABC'),'new task persisted');
 // edit
-let row=page.locator('.task',{hasText:'Test task ABC'});
+let row=page.locator('.task',{hasText:'Test task ABC'});await row.locator('[data-a=x]').click();
 await row.locator('[data-a=editTask]').click();await page.fill('#f_title','Test task EDITED');await page.click('#mf button[type=submit]');await page.waitForTimeout(200);
 ok(await page.locator('.task',{hasText:'Test task EDITED'}).count()===1,'task edited');
 // complete -> progress
@@ -79,7 +79,7 @@ st=await page.evaluate(()=>window.__store);ok(st.skills.items.find(s=>s.id==='py
 await page.click('[data-a=go][data-v=dash]');await page.waitForTimeout(200);
 console.log('DASH KPIs:',(await page.locator('.kpi').allTextContents()).join(' | '));
 // week
-await page.click('[data-a=go][data-v=week]');await page.fill('#w_mastered','chain rule');await page.locator('#w_mastered').press('Tab');
+await page.click('[data-a=go][data-v=week]');await page.evaluate(()=>document.querySelectorAll('details.sec').forEach(d=>d.open=true));await page.waitForTimeout(50);await page.fill('#w_mastered','chain rule');await page.locator('#w_mastered').press('Tab');
 await page.click('[data-a=genWeek]');await page.waitForTimeout(200);
 const ach=await page.inputValue('#w_ach');ok(ach.includes('Hoàn thành')&&ach.includes('chain rule'),'weekly draft generated');
 await page.click('[data-a=genWeek]');ok((await page.textContent('[data-a=genWeek]')).includes('ghi đè'),'overwrite needs confirm');
@@ -89,10 +89,10 @@ await page.fill('#f_title','Overcoming catastrophic forgetting in neural network
 await page.click('#mf button[type=submit]');await page.waitForTimeout(200);
 ok((await page.textContent('main')).includes('catastrophic'),'paper added');
 ok(await page.locator('a[href="https://doi.org/10.1073/pnas.1611835114"]').count()===1,'DOI link');
-await page.click('[data-a=rs][data-v=baselines]');await page.click('[data-a=ritem]:not([data-id])');await page.fill('#f_title','EWC');await page.fill('#f_reported','0.9');await page.fill('#f_reproduced','0.85');await page.click('#mf button[type=submit]');await page.waitForTimeout(200);
+await page.click('[data-a=rg][data-v=exp]');await page.click('[data-a=rs][data-v=baselines]');await page.click('[data-a=ritem]:not([data-id])');await page.fill('#f_title','EWC');await page.fill('#f_reported','0.9');await page.fill('#f_reproduced','0.85');await page.click('#mf button[type=submit]');await page.waitForTimeout(200);
 ok((await page.textContent('main')).includes('-0.05'),'baseline delta');
 // milestones
-await page.click('[data-a=go][data-v=miles]');await page.locator('.ms').first().locator('[data-a=mile]').click();await page.fill('#f_prog','40');await page.click('#mf button[type=submit]');await page.waitForTimeout(200);
+await page.click('[data-a=go][data-v=miles]');await page.locator('.ms').first().locator('[data-a=x]').click();await page.locator('.ms').first().locator('[data-a=mile]').click();await page.fill('#f_prog','40');await page.click('#mf button[type=submit]');await page.waitForTimeout(200);
 ok((await page.locator('.ms').first().textContent()).includes('40%'),'milestone progress edited');
 await page.screenshot({path:'miles.png',fullPage:false});
 // export
@@ -102,7 +102,7 @@ const dl=await page.evaluate(()=>window.__dl);ok(dl.length===1&&JSON.parse(dl[0]
 await page.click('[data-a=showJ]');const json=await page.textContent('#jout');
 await page.waitForTimeout(900);
 // reset
-await page.click('[data-a=reset]');await page.click('[data-a=reset]');await page.waitForTimeout(900);
+await page.evaluate(()=>document.querySelectorAll('details.sec').forEach(d=>d.open=true));await page.waitForTimeout(50);await page.click('[data-a=reset]');await page.click('[data-a=reset]');await page.waitForTimeout(900);
 st=await page.evaluate(()=>window.__store);ok(st['m-2026-12'].tasks.length===0&&st.settings.init===false,'reset cleared db');
 // import
 await page.fill('#impt',json);await page.click('[data-a=impCheck]');ok((await page.textContent('main')).includes('Hợp lệ'),'import validated');

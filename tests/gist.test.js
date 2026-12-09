@@ -16,7 +16,7 @@ const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);const errs=[];
 const A=await br.newContext();await route(A);const a=await A.newPage();a.on('pageerror',e=>errs.push(e.message));
 await a.goto(url);await a.waitForTimeout(300);
 await a.click('#onb button[type=submit]');await a.waitForTimeout(200);
-await a.click('[data-a=go][data-v=data]');
+await a.click('[data-a=go][data-v=data]');await a.evaluate(()=>document.querySelectorAll('details.sec').forEach(d=>d.open=true));await a.waitForTimeout(50);
 await a.fill('#g_tok','bad');await a.click('#gistf button[type=submit]');await a.waitForTimeout(400);
 ok((await a.textContent('main')).includes('Token không hợp lệ'),'bad token error');
 await a.fill('#g_tok',TOKEN);await a.click('#gistf button[type=submit]');await a.waitForTimeout(600);
@@ -32,23 +32,23 @@ const B=await br.newContext();await route(B);const b=await B.newPage();b.on('pag
 await b.goto(url+'#data');await b.waitForTimeout(300);
 await b.fill('#g_tok',TOKEN);await b.click('#gistf button[type=submit]');await b.waitForTimeout(700);
 await b.click('[data-a=go][data-v=dash]');
-ok((await b.textContent('main')).includes('Hôm nay hoàn thành')&&(await b.textContent('.kpi:nth-child(2) .v'))==='20%','device B pulled data from gist');
+ok((await b.textContent('main')).includes('Hôm nay')&&(await b.textContent('.kpi:nth-child(1) .v'))==='20%','device B pulled data from gist');
 // B edits -> pushes; A reloads (not dirty) -> gets B data
 await b.click('[data-a=go][data-v=plan]');await b.locator('.task select').nth(1).selectOption('done');await b.waitForTimeout(3500);
 await a.reload();await a.waitForTimeout(800);await a.click('[data-a=go][data-v=dash]');
-ok((await a.textContent('.kpi:nth-child(2) .v'))==='40%','A reload pulls B changes');
+ok((await a.textContent('.kpi:nth-child(1) .v'))==='40%','A reload pulls B changes');
 // conflict: A edits (pending), B edits & pushes first
 await b.locator('.task select').nth(3).selectOption('done');await b.waitForTimeout(3500);
 await a.click('[data-a=go][data-v=plan]');await a.locator('.task select').nth(2).selectOption('review');
 await a.waitForTimeout(3500);
 ok((await a.textContent('#stat')).includes('Xung đột'),'conflict detected on A');
-await a.click('[data-a=go][data-v=data]');await a.click('[data-a=gRemote]');await a.click('[data-a=gRemote]');await a.waitForTimeout(300);
+await a.click('[data-a=go][data-v=data]');await a.evaluate(()=>document.querySelectorAll('details.sec').forEach(d=>d.open=true));await a.waitForTimeout(50);await a.click('[data-a=gRemote]');await a.click('[data-a=gRemote]');await a.waitForTimeout(300);
 await a.click('[data-a=go][data-v=dash]');
-ok((await a.textContent('.kpi:nth-child(2) .v'))==='60%'&&!(await a.textContent('#stat')).includes('Xung'),'resolved with remote');
+ok((await a.textContent('.kpi:nth-child(1) .v'))==='60%'&&!(await a.textContent('#stat')).includes('Xung'),'resolved with remote');
 // local wins path
 await b.reload();await b.waitForTimeout(600);await b.click('[data-a=go][data-v=plan]');await b.locator('.task select').nth(0).selectOption('todo');await b.waitForTimeout(3500);
 await a.click('[data-a=go][data-v=plan]');await a.locator('.task select').nth(4).selectOption('done');
-await a.waitForTimeout(3500);await a.click('[data-a=go][data-v=data]');await a.click('[data-a=gLocal]');await a.click('[data-a=gLocal]');await a.waitForTimeout(600);
+await a.waitForTimeout(3500);await a.click('[data-a=go][data-v=data]');await a.evaluate(()=>document.querySelectorAll('details.sec').forEach(d=>d.open=true));await a.waitForTimeout(50);await a.click('[data-a=gLocal]');await a.click('[data-a=gLocal]');await a.waitForTimeout(600);
 const d=JSON.parse(gist.files['ai-research-lms.json'].content).data;ok(d.tasks.filter(t=>t.date===d.settings.startDate)[4].status==='done','resolved with local (gist overwritten)');
 // disconnect
 await a.click('[data-a=gOff]');await a.click('[data-a=gOff]');await a.waitForTimeout(200);

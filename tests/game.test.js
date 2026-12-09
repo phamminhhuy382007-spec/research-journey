@@ -18,8 +18,8 @@ const oldTasks=Object.keys(old).filter(k=>k.startsWith('m-')).reduce((n,k)=>n+ol
 // 2. new app loads old data
 p=await open(old,APP);
 ok(!(await p.isVisible('#trsel')),'no track switcher before game track');
-ok(await p.isVisible('#gamef'),'dashboard offers game track');
-ok((await p.textContent('main')).includes('Ngày 1/365'),'AI dashboard unchanged');
+await p.click('details[data-k=gm_add] > summary');ok(await p.isVisible('#gamef'),'dashboard offers game track');
+ok((await p.textContent('main')).includes('Ngày 1 ·'),'AI dashboard unchanged');
 await p.fill('#gm_s','2026-12-09');await p.fill('#gm_h','1.5');await p.click('#gamef button[type=submit]');await p.waitForTimeout(1200);
 let st=await p.evaluate(()=>window.__store);
 const all=Object.keys(st).filter(k=>k.startsWith('m-')).flatMap(k=>st[k].tasks);
@@ -55,13 +55,13 @@ const aiDay=await p.$$eval('.task .tt',e=>e.map(x=>x.textContent));ok(aiDay.leng
 await p.click('[data-v=skills]');ok((await p.$$('table.stack tbody tr')).length===26,'AI view: 26 skills');
 // all view dashboard
 await p.selectOption('#trsel','all');await p.click('[data-v=dash]');let txt=await p.textContent('main');
-ok(txt.includes('cả hai lộ trình')&&txt.includes('Game Research, Tháng 1'),'all view header lists both current milestones');
+ok(txt.includes('cả hai lộ trình')&&(txt.match(/Tháng 1\./g)||[]).length>=2&&txt.includes('Game Research'),'all view header lists both current milestones');
 ok(txt.includes('/8 nhiệm vụ'),'all view today has 8 tasks');
 // week review on game
 await p.selectOption('#trsel','game');await p.click('[data-v=week]');ok((await p.textContent('main')).includes('Số liệu: Game Research'),'week view labelled by track');
-await p.click('button[data-a=genWeek]');await p.waitForTimeout(600);ok((await p.inputValue('#w_ach')).includes('nhiệm vụ'),'game weekly draft generated');
+await p.click('details[data-k=w_rev] > summary');await p.click('button[data-a=genWeek]');await p.waitForTimeout(600);ok((await p.inputValue('#w_ach')).includes('nhiệm vụ'),'game weekly draft generated');
 // settings keep game
-await p.click('[data-v=data]');await p.fill('#s_gh','2');await p.click('#setf button[type=submit]');await p.waitForTimeout(900);
+await p.click('[data-v=data]');await p.click('details[data-k=x_set] > summary');await p.fill('#s_gh','2');await p.click('#setf button[type=submit]');await p.waitForTimeout(900);
 st=await p.evaluate(()=>window.__store);ok(st.settings.game.hours===2&&st.settings.hours===3.5,'settings save keeps both tracks');
 await p.click('button[data-a=dl]');await p.waitForTimeout(300);const dl=await p.evaluate(()=>window.__dl[0]);const ex=JSON.parse(dl.data);
 ok(ex.version===2&&ex.data.settings.game&&ex.data.tasks.some(t=>t.tr==='game'),'export includes game data');
